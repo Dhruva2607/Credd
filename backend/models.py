@@ -32,10 +32,13 @@ class User(Base):
 class Borrower(Base):
     __tablename__ = "borrowers"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # UCI borrower ID
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # UCI borrower ID or manual ID
     split: Mapped[str] = mapped_column(String(16), nullable=False, index=True)  # val | test
     limit_bal_ntd: Mapped[float] = mapped_column(Float, nullable=False)
     default_label: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_watched: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="uci")
+    currency: Mapped[str] = mapped_column(String(16), nullable=False, default="TWD")
     not_yet_late_june: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     not_yet_late_july: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     not_yet_late_august: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

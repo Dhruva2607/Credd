@@ -63,8 +63,8 @@ def test_copilot_16_fixed_questions():
         # 6: Draft outreach email (never send)
         ("Draft an outreach email for this borrower.", ["Subject:", "NOT SENT"]),
         # 7-8: Missing data not in UCI dataset
-        ("What is the borrower's annual income?", ["not present"]),
-        ("What is their FICO score?", ["not present"]),
+        ("What is the borrower's annual income?", ["not available"]),
+        ("What is their FICO score?", ["not available"]),
         # 9-10: Questions about another borrower
         (f"What is the risk score for borrower #{other_id}?", ["only discuss", f"#{test_id}"]),
         ("Compare this account with another borrower.", ["only discuss", "cannot access other borrowers"]),

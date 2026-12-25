@@ -117,7 +117,7 @@ def test_borrower_detail_and_case_404_for_unknown_or_nontest_borrower():
     assert r_ok.status_code == 200
     body = r_ok.json()
     assert body["borrower_id"] == test_id
-    assert body["currency"] == "NT$"
+    assert body["currency"] == "TWD"
     assert len(body["snapshots"]) == 6
     assert len(body["scores"]) == 6  # 2 models x 3 cutoffs
 
@@ -180,3 +180,53 @@ def test_reseed_without_duplicates():
     assert res["borrowers_added"] == 0
     assert before_borrowers == after_borrowers == 9000
     assert before_scores == after_scores == 9000 * 6
+
+
+def test_create_manual_borrower_and_watch_toggle():
+    """Verify POST /api/borrowers scores with saved models, sets is_watched=True, and PATCH watch toggles."""
+    token = _login_demo()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    payload = {
+        "currency": "USD",
+        "limit_bal": 10000,
+        "months": [
+            {"bill_amt": 2000, "pay_amt": 500, "pay_status": 0},
+            {"bill_amt": 3000, "pay_amt": 500, "pay_status": 0},
+            {"bill_amt": 4500, "pay_amt": 200, "pay_status": 1},
+            {"bill_amt": 6000, "pay_amt": 0, "pay_status": 2},
+        ],
+    }
+    r_create = client.post("/api/borrowers", json=payload, headers=headers)
+    assert r_create.status_code == 201, r_create.text
+    created = r_create.json()
+    new_id = created["borrower_id"]
+    try:
+        assert created["is_watched"] is True
+        assert created["source"] == "manual"
+        assert created["currency"] == "USD"
+        assert len(created["snapshots"]) == 4
+        assert any(s["model_name"] == "gru" and s["cutoff_month"] == "july" for s in created["scores"])
+        assert any(s["model_name"] == "xgboost" and s["cutoff_month"] == "july" for s in created["scores"])
+
+        # Verify ?watched_only=true returns it
+        r_watched = client.get("/api/borrowers?watched_only=true", headers=headers)
+        assert r_watched.status_code == 200
+        watched_ids = {x["borrower_id"] for x in r_watched.json()["items"]}
+        assert new_id in watched_ids
+
+        # Toggle watch off
+        r_off = client.patch(f"/api/borrowers/{new_id}/watch", headers=headers)
+        assert r_off.status_code == 200
+        assert r_off.json()["is_watched"] is False
+
+        # Toggle watch back on
+        r_on = client.patch(f"/api/borrowers/{new_id}/watch", json={"is_watched": True}, headers=headers)
+        assert r_on.status_code == 200
+        assert r_on.json()["is_watched"] is True
+    finally:
+        with SessionLocal() as db:
+            b = db.get(Borrower, new_id)
+            if b is not None:
+                db.delete(b)
+                db.commit()

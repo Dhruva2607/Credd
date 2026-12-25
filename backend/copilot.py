@@ -177,14 +177,16 @@ def _build_borrower_context(detail: dict) -> dict:
     key_drivers = []
     monthly_focus = {}
 
+    # Prefer august if available, otherwise fall back to july (e.g. manual 4-month accounts)
+    latest_cutoff = "august" if any(s["cutoff_month"] == "august" for s in detail["scores"]) else "july"
     for s in detail["scores"]:
         if s["model_name"] == primary:
             risk_trend[s["cutoff_month"]] = f"{s['score'] * 100:.1f}%"
-            if s["cutoff_month"] == "august":
+            if s["cutoff_month"] == latest_cutoff:
                 sudden_drop = bool(s["change_flag"])
                 if s.get("shap_factors"):
                     key_drivers = [_interpret_driver(f) for f in s["shap_factors"]]
-        if s["model_name"] == "gru" and s["cutoff_month"] == "august" and s.get("attention_weights"):
+        if s["model_name"] == "gru" and s["cutoff_month"] == latest_cutoff and s.get("attention_weights"):
             m_names = ["april", "may", "june", "july", "august"]
             monthly_focus = {
                 m_names[i]: f"{w * 100:.1f}%"

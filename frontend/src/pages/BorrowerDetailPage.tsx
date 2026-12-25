@@ -107,15 +107,28 @@ export function BorrowerDetailPage() {
   const cutoffs = ['june', 'july', 'august'] as const;
   const monthLabels = ['April', 'May', 'June', 'July', 'August'];
 
-  const augPrimary = detail?.scores.find(
-    (s) => s.cutoff_month === 'august' && s.model_name === detail.primary_model
-  );
-  const augTimeline = detail?.scores.find(
-    (s) => s.cutoff_month === 'august' && s.model_name === 'gru'
-  );
+  const augPrimary =
+    detail?.scores.find((s) => s.cutoff_month === 'august' && s.model_name === detail.primary_model) ||
+    detail?.scores.find((s) => s.cutoff_month === 'july' && s.model_name === detail.primary_model);
+  const augTimeline =
+    detail?.scores.find((s) => s.cutoff_month === 'august' && s.model_name === 'gru') ||
+    detail?.scores.find((s) => s.cutoff_month === 'july' && s.model_name === 'gru');
   const maxBillOrPay = detail
     ? Math.max(1, ...detail.snapshots.flatMap((s) => [Math.abs(s.bill_amt_ntd), Math.abs(s.pay_amt_ntd)]))
     : 1;
+
+  const handleToggleWatch = async () => {
+    if (!detail) return;
+    try {
+      const res = await apiFetch<{ borrower_id: number; is_watched: boolean }>(
+        `/api/borrowers/${detail.borrower_id}/watch`,
+        { method: 'PATCH' }
+      );
+      setDetail({ ...detail, is_watched: res.is_watched });
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
@@ -135,9 +148,25 @@ export function BorrowerDetailPage() {
             </h1>
           </div>
           {detail && (
-            <span className="font-mono text-mono-md px-3 py-1.5 rounded-sm bg-surface-container-lowest border border-outline">
-              Credit Limit: {detail.currency} {detail.limit_bal_ntd.toLocaleString()}
-            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleToggleWatch}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border font-label text-label-sm transition-colors ${
+                  detail.is_watched
+                    ? 'bg-secondary-container border-secondary/40 text-secondary'
+                    : 'bg-surface-container-lowest border-outline text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {detail.is_watched ? 'bookmark_added' : 'bookmark_add'}
+                </span>
+                <span>{detail.is_watched ? 'On Watch' : 'Keep on Watch'}</span>
+              </button>
+              <span className="font-mono text-mono-md px-3 py-1.5 rounded-sm bg-surface-container-lowest border border-outline">
+                Credit Limit: {detail.currency} {detail.limit_bal_ntd.toLocaleString()}
+              </span>
+            </div>
           )}
         </div>
 

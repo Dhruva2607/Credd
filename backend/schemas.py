@@ -24,7 +24,9 @@ class TokenResponse(BaseModel):
 class WatchlistItem(BaseModel):
     borrower_id: int
     limit_bal_ntd: float
-    currency: str = "NT$"
+    currency: str = "TWD"
+    is_watched: bool = False
+    source: str = "uci"
     model_name: str
     model_version: str
     cutoff_month: str
@@ -82,7 +84,9 @@ class CaseUpdateRequest(BaseModel):
 class BorrowerDetailResponse(BaseModel):
     borrower_id: int
     limit_bal_ntd: float
-    currency: str = "NT$"
+    currency: str = "TWD"
+    is_watched: bool = False
+    source: str = "uci"
     primary_model: str
     primary_model_version: str
     not_yet_late_june: bool
@@ -91,6 +95,27 @@ class BorrowerDetailResponse(BaseModel):
     snapshots: list[SnapshotOut]
     scores: list[ScoreDetailOut]
     case: CaseOut
+
+
+class ManualMonthInput(BaseModel):
+    bill_amt: float
+    pay_amt: float = Field(ge=0.0)
+    pay_status: int = Field(ge=-2, le=8)
+
+
+class CreateBorrowerRequest(BaseModel):
+    currency: Literal["TWD", "USD", "INR", "EUR", "GBP"] = "TWD"
+    limit_bal: float = Field(gt=0.0)
+    months: list[ManualMonthInput] = Field(min_length=4, max_length=4)
+
+
+class WatchToggleRequest(BaseModel):
+    is_watched: bool | None = None
+
+
+class WatchToggleResponse(BaseModel):
+    borrower_id: int
+    is_watched: bool
 
 
 class ThresholdCurvePoint(BaseModel):

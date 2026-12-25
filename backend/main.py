@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 import json
 import math
 from typing import Literal
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, select
+import pandas as pd
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from backend import config as cfg
@@ -18,8 +19,8 @@ from backend.auth import (
     verify_password,
 )
 from backend.copilot import check_chat_rate_limit, generate_copilot_reply
-from backend.database import Base, engine, get_db
-from backend.model_loader import get_model_registry
+from backend.database import Base, engine, ensure_borrower_columns, get_db
+from backend.model_loader import build_sequence_features, get_model_registry
 from backend.models import Borrower, Case, ModelScore, MonthlySnapshot, User
 from backend.schemas import (
     AuthRequest,
@@ -28,6 +29,7 @@ from backend.schemas import (
     CaseUpdateRequest,
     ChatRequest,
     ChatResponse,
+    CreateBorrowerRequest,
     ScoreDetailOut,
     SnapshotOut,
     ThresholdCurvePoint,
@@ -36,12 +38,18 @@ from backend.schemas import (
     UserOut,
     WatchlistItem,
     WatchlistResponse,
+    WatchToggleRequest,
+    WatchToggleResponse,
 )
+from ml.config import MONTHS_CHRONOLOGICAL
+from ml.explanations import compute_change_flags, explain_xgboost_shap
+from ml.gru_model import scale_and_pad_sequences
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_borrower_columns()
     get_model_registry()
     yield
 
@@ -96,21 +104,20 @@ def login(payload: AuthRequest, request: Request, db: Session = Depends(get_db))
     return TokenResponse(access_token=token, user=UserOut(id=user.id, email=user.email))
 
 
-@app.get("/api/watchlist", response_model=WatchlistResponse)
-def get_watchlist(
-    cutoff: Literal["june", "july", "august"] = Query(default="august"),
-    search: str | None = Query(default=None, description="Search by borrower ID"),
-    case_status: Literal["open", "contacted", "closed"] | None = Query(default=None),
-    not_yet_late: bool | None = Query(default=None),
-    change_flag: bool | None = Query(default=None),
-    min_score: float | None = Query(default=None, ge=0.0, le=1.0),
-    sort_by: Literal["score", "borrower_id", "limit_bal_ntd"] = Query(default="score"),
-    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
+def _query_borrowers_list(
+    db: Session,
+    cutoff: Literal["june", "july", "august"],
+    search: str | None,
+    case_status: Literal["open", "contacted", "closed"] | None,
+    not_yet_late: bool | None,
+    change_flag: bool | None,
+    min_score: float | None,
+    watched_only: bool,
+    sort_by: Literal["score", "borrower_id", "limit_bal_ntd"],
+    sort_dir: Literal["asc", "desc"],
+    page: int,
+    page_size: int,
+) -> WatchlistResponse:
     registry = get_model_registry()
     primary_model = registry.primary_model
     primary_version = registry.primary_model_version
@@ -121,6 +128,16 @@ def get_watchlist(
         "august": Borrower.not_yet_late_august,
     }[cutoff]
 
+    # Manual 4-month accounts have june & july scores; when august is selected, show their july score.
+    score_cutoff_cond = (
+        or_(
+            ModelScore.cutoff_month == "august",
+            (Borrower.source == "manual") & (ModelScore.cutoff_month == "july"),
+        )
+        if cutoff == "august"
+        else (ModelScore.cutoff_month == cutoff)
+    )
+
     stmt = (
         select(Borrower, ModelScore, Case)
         .join(
@@ -128,11 +145,14 @@ def get_watchlist(
             (ModelScore.borrower_id == Borrower.id)
             & (ModelScore.model_name == primary_model)
             & (ModelScore.model_version == primary_version)
-            & (ModelScore.cutoff_month == cutoff),
+            & score_cutoff_cond,
         )
         .outerjoin(Case, Case.borrower_id == Borrower.id)
         .where(Borrower.split == "test")
     )
+
+    if watched_only:
+        stmt = stmt.where(Borrower.is_watched.is_(True))
 
     if search:
         search_clean = search.strip()
@@ -175,6 +195,9 @@ def get_watchlist(
             WatchlistItem(
                 borrower_id=borrower.id,
                 limit_bal_ntd=borrower.limit_bal_ntd,
+                currency=borrower.currency,
+                is_watched=borrower.is_watched,
+                source=borrower.source,
                 model_name=mscore.model_name,
                 model_version=mscore.model_version,
                 cutoff_month=mscore.cutoff_month,
@@ -192,6 +215,207 @@ def get_watchlist(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
+@app.get("/api/watchlist", response_model=WatchlistResponse)
+def get_watchlist(
+    cutoff: Literal["june", "july", "august"] = Query(default="august"),
+    search: str | None = Query(default=None, description="Search by borrower ID"),
+    case_status: Literal["open", "contacted", "closed"] | None = Query(default=None),
+    not_yet_late: bool | None = Query(default=None),
+    change_flag: bool | None = Query(default=None),
+    min_score: float | None = Query(default=None, ge=0.0, le=1.0),
+    watched_only: bool = Query(default=False),
+    sort_by: Literal["score", "borrower_id", "limit_bal_ntd"] = Query(default="score"),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return _query_borrowers_list(
+        db=db,
+        cutoff=cutoff,
+        search=search,
+        case_status=case_status,
+        not_yet_late=not_yet_late,
+        change_flag=change_flag,
+        min_score=min_score,
+        watched_only=watched_only,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@app.get("/api/borrowers", response_model=WatchlistResponse)
+def list_borrowers(
+    cutoff: Literal["june", "july", "august"] = Query(default="august"),
+    search: str | None = Query(default=None, description="Search by borrower ID"),
+    case_status: Literal["open", "contacted", "closed"] | None = Query(default=None),
+    not_yet_late: bool | None = Query(default=None),
+    change_flag: bool | None = Query(default=None),
+    min_score: float | None = Query(default=None, ge=0.0, le=1.0),
+    watched_only: bool = Query(default=False),
+    sort_by: Literal["score", "borrower_id", "limit_bal_ntd"] = Query(default="score"),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return _query_borrowers_list(
+        db=db,
+        cutoff=cutoff,
+        search=search,
+        case_status=case_status,
+        not_yet_late=not_yet_late,
+        change_flag=change_flag,
+        min_score=min_score,
+        watched_only=watched_only,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@app.post("/api/borrowers", response_model=BorrowerDetailResponse, status_code=status.HTTP_201_CREATED)
+def create_manual_borrower(
+    payload: CreateBorrowerRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    registry = get_model_registry()
+    mom_thresholds = registry.frozen_config["mom_drop_thresholds"]
+    version = registry.primary_model_version
+
+    # Map the 4 input months to April..July (july cutoff)
+    max_id = db.scalar(select(func.max(Borrower.id))) or 30000
+    new_id = max(30001, int(max_id) + 1)
+
+    row_dict = {
+        "ID": new_id,
+        "LIMIT_BAL": float(payload.limit_bal),
+        "PAY_6": int(payload.months[0].pay_status),
+        "BILL_AMT6": float(payload.months[0].bill_amt),
+        "PAY_AMT6": float(payload.months[0].pay_amt),
+        "PAY_5": int(payload.months[1].pay_status),
+        "BILL_AMT5": float(payload.months[1].bill_amt),
+        "PAY_AMT5": float(payload.months[1].pay_amt),
+        "PAY_4": int(payload.months[2].pay_status),
+        "BILL_AMT4": float(payload.months[2].bill_amt),
+        "PAY_AMT4": float(payload.months[2].pay_amt),
+        "PAY_3": int(payload.months[3].pay_status),
+        "BILL_AMT3": float(payload.months[3].bill_amt),
+        "PAY_AMT3": float(payload.months[3].pay_amt),
+    }
+    raw_df = pd.DataFrame([row_dict])
+
+    built_june = build_sequence_features(raw_df, "june")
+    built_july = build_sequence_features(raw_df, "july")
+
+    borrower = Borrower(
+        id=new_id,
+        split="test",
+        limit_bal_ntd=float(payload.limit_bal),
+        default_label=0,
+        is_watched=True,
+        source="manual",
+        currency=payload.currency,
+        not_yet_late_june=bool(built_june["not_yet_late"][0]),
+        not_yet_late_july=bool(built_july["not_yet_late"][0]),
+        not_yet_late_august=bool(built_july["not_yet_late"][0]),
+    )
+    db.add(borrower)
+
+    july_seq = built_july["X_seq"]
+    for m_idx in range(4):
+        m = MONTHS_CHRONOLOGICAL[m_idx]
+        db.add(
+            MonthlySnapshot(
+                borrower_id=new_id,
+                month_index=m_idx,
+                month_name=m["month"],
+                pay_status=int(payload.months[m_idx].pay_status),
+                bill_amt_ntd=float(payload.months[m_idx].bill_amt),
+                pay_amt_ntd=float(payload.months[m_idx].pay_amt),
+                utilization_ratio=float(july_seq[0, m_idx, 0]),
+                pay_to_bill_ratio=float(july_seq[0, m_idx, 1]),
+                no_previous_bill=bool(july_seq[0, m_idx, 2] >= 0.5),
+                bill_change_pct=float(july_seq[0, m_idx, 3]),
+                pay_to_limit_ratio=float(july_seq[0, m_idx, 4]),
+            )
+        )
+
+    for cutoff, b in (("june", built_june), ("july", built_july)):
+        X_flat = b["X_flat"]
+        X_pad, M_pad = scale_and_pad_sequences(b["X_seq"], registry.scaler)
+
+        xgb_raw = registry.xgb_models[cutoff].predict_proba(X_flat)[:, 1]
+        xgb_score = float(registry.calibrators[cutoff]["xgboost"].predict_proba(xgb_raw)[0])
+        shap_factors = explain_xgboost_shap(
+            registry.xgb_models[cutoff], X_flat, b["flat_feature_names"], top_k=3
+        )[0]
+
+        gru_raw, attn_w = registry.gru_extractor.predict([X_pad, M_pad], verbose=0)
+        gru_score = float(registry.calibrators[cutoff]["gru"].predict_proba(gru_raw.ravel())[0])
+
+        cf = bool(compute_change_flags(b["min_mom_repay_drop"], mom_thresholds[cutoff])[0])
+
+        db.add(
+            ModelScore(
+                borrower_id=new_id,
+                model_name="xgboost",
+                model_version=version,
+                cutoff_month=cutoff,
+                score=xgb_score,
+                change_flag=cf,
+                attention_weights_json=None,
+                shap_factors_json=json.dumps(shap_factors),
+            )
+        )
+        db.add(
+            ModelScore(
+                borrower_id=new_id,
+                model_name="gru",
+                model_version=version,
+                cutoff_month=cutoff,
+                score=gru_score,
+                change_flag=cf,
+                attention_weights_json=json.dumps([round(float(x), 6) for x in attn_w[0]]),
+                shap_factors_json=None,
+            )
+        )
+
+    db.add(Case(borrower_id=new_id, status="open", note="", analyst_id=current_user.id))
+    db.commit()
+
+    return get_borrower_detail(borrower_id=new_id, current_user=current_user, db=db)
+
+
+@app.patch("/api/borrowers/{borrower_id}/watch", response_model=WatchToggleResponse)
+def toggle_watch_borrower(
+    borrower_id: int,
+    payload: WatchToggleRequest | None = Body(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    borrower = db.scalar(
+        select(Borrower).where(Borrower.id == borrower_id, Borrower.split == "test")
+    )
+    if borrower is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Borrower not found")
+
+    if payload is not None and payload.is_watched is not None:
+        borrower.is_watched = payload.is_watched
+    else:
+        borrower.is_watched = not borrower.is_watched
+
+    db.commit()
+    db.refresh(borrower)
+    return WatchToggleResponse(borrower_id=borrower.id, is_watched=borrower.is_watched)
 
 
 @app.get("/api/borrowers/{borrower_id}", response_model=BorrowerDetailResponse)
@@ -253,6 +477,9 @@ def get_borrower_detail(
     return BorrowerDetailResponse(
         borrower_id=borrower.id,
         limit_bal_ntd=borrower.limit_bal_ntd,
+        currency=borrower.currency,
+        is_watched=borrower.is_watched,
+        source=borrower.source,
         primary_model=registry.primary_model,
         primary_model_version=registry.primary_model_version,
         not_yet_late_june=borrower.not_yet_late_june,

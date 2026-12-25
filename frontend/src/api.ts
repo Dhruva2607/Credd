@@ -45,6 +45,8 @@ export interface WatchlistItem {
   borrower_id: number;
   limit_bal_ntd: number;
   currency: string;
+  is_watched: boolean;
+  source: string;
   model_name: string;
   model_version: string;
   cutoff_month: string;
@@ -105,6 +107,8 @@ export interface BorrowerDetailResponse {
   borrower_id: number;
   limit_bal_ntd: number;
   currency: string;
+  is_watched: boolean;
+  source: string;
   primary_model: string;
   primary_model_version: string;
   not_yet_late_june: boolean;
@@ -113,6 +117,18 @@ export interface BorrowerDetailResponse {
   snapshots: SnapshotOut[];
   scores: ScoreDetailOut[];
   case: CaseOut;
+}
+
+export interface ManualMonthInput {
+  bill_amt: number;
+  pay_amt: number;
+  pay_status: number;
+}
+
+export interface CreateBorrowerRequest {
+  currency: 'TWD' | 'USD' | 'INR' | 'EUR' | 'GBP';
+  limit_bal: number;
+  months: ManualMonthInput[];
 }
 
 export interface ThresholdSimulatorResponse {
