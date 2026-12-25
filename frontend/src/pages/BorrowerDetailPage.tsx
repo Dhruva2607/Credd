@@ -439,7 +439,7 @@ export function BorrowerDetailPage() {
                   {messages.map((m, idx) => (
                     <div
                       key={idx}
-                      className={`p-2.5 rounded-sm text-body-sm whitespace-pre-wrap ${
+                      className={`p-2.5 rounded-sm text-body-sm whitespace-pre-wrap break-words ${
                         m.role === 'user'
                           ? 'bg-primary text-on-primary self-end max-w-[85%]'
                           : 'bg-surface-container-lowest border border-outline text-on-surface self-start max-w-[95%]'

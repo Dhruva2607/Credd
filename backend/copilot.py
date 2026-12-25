@@ -309,11 +309,16 @@ def generate_copilot_reply(message: str, borrower_detail: dict) -> str:
     try:
         resp = requests.post(
             url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.2},
+            },
             timeout=20,
         )
         resp.raise_for_status()
         data = resp.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+        parts = data["candidates"][0]["content"]["parts"]
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        return text.strip() if text.strip() else _deterministic_grounded_reply(message, ctx, borrower_detail)
     except Exception:
         return _deterministic_grounded_reply(message, ctx, borrower_detail)
