@@ -131,29 +131,94 @@ def _guardrail_refusal(message: str, borrower_id: int) -> str | None:
     return None
 
 
+def _describe_pay_status(code: int) -> str:
+    if code == -2:
+        return "No spending activity"
+    if code == -1:
+        return "Paid in full"
+    if code == 0:
+        return "Minimum payment made (revolving)"
+    return f"{code} month(s) past due"
+
+
+def _interpret_driver(factor: dict) -> str:
+    """Convert a technical factor dict into an interpreted banking-domain explanation."""
+    fname = factor.get("feature", "")
+    val = float(factor.get("value", 0.0))
+    sv = float(factor.get("shap_value", 0.0))
+    effect = "increased default risk" if sv > 0 else "helped reduce default risk"
+    parts = fname.split("_", 1)
+    month = parts[0].title()
+    metric = parts[1] if len(parts) > 1 else fname
+
+    if metric == "pay_status":
+        standing = _describe_pay_status(int(round(val)))
+        return f"In {month}, the cardholder's payment standing was '{standing}', which {effect}."
+    if metric == "utilization_ratio":
+        return f"In {month}, credit utilization was {val * 100:.0f}% of the credit limit, which {effect}."
+    if metric == "pay_to_bill_ratio":
+        return f"In {month}, the payment covered {val * 100:.0f}% of the prior statement balance, which {effect}."
+    if metric == "pay_to_limit_ratio":
+        return f"In {month}, the payment was {val * 100:.1f}% of the credit limit, which {effect}."
+    if metric == "bill_change_pct":
+        direction = "grew" if val >= 0 else "shrank"
+        return f"In {month}, the statement balance {direction} by {abs(val) * 100:.0f}% of the credit limit, which {effect}."
+    if metric == "no_previous_bill":
+        desc = "had no positive prior statement balance" if val >= 0.5 else "had a positive prior statement balance"
+        return f"In {month}, the account {desc}, which {effect}."
+    return f"In {month}, account activity {effect}."
+
+
 def _build_borrower_context(detail: dict) -> dict:
-    """Build sanitized borrower context (NO demographics, NO user details)."""
+    """Build sanitized, plain-English banking context (NO demographics, NO ML/backend jargon)."""
+    primary = detail["primary_model"]
+    risk_trend = {}
+    sudden_drop = False
+    key_drivers = []
+    monthly_focus = {}
+
+    for s in detail["scores"]:
+        if s["model_name"] == primary:
+            risk_trend[s["cutoff_month"]] = f"{s['score'] * 100:.1f}%"
+            if s["cutoff_month"] == "august":
+                sudden_drop = bool(s["change_flag"])
+                if s.get("shap_factors"):
+                    key_drivers = [_interpret_driver(f) for f in s["shap_factors"]]
+        if s["model_name"] == "gru" and s["cutoff_month"] == "august" and s.get("attention_weights"):
+            m_names = ["april", "may", "june", "july", "august"]
+            monthly_focus = {
+                m_names[i]: f"{w * 100:.1f}%"
+                for i, w in enumerate(s["attention_weights"])
+                if i < len(m_names)
+            }
+
     return {
-        "borrower_id": detail["borrower_id"],
+        "account_id": detail["borrower_id"],
         "credit_limit_ntd": detail["limit_bal_ntd"],
-        "primary_model": f"{detail['primary_model']} ({detail['primary_model_version']})",
-        "not_yet_late": {
+        "prior_delinquency_free_up_to": {
             "june": detail["not_yet_late_june"],
             "july": detail["not_yet_late_july"],
             "august": detail["not_yet_late_august"],
         },
-        "monthly_snapshots": [
+        "risk_trend_by_statement": risk_trend,
+        "sudden_repayment_drop_flagged": sudden_drop,
+        "august_key_risk_drivers": key_drivers,
+        "monthly_risk_focus_april_to_august": monthly_focus,
+        "monthly_statements": [
             {
                 "month": s["month_name"],
-                "pay_status": s["pay_status"],
-                "bill_amt_ntd": s["bill_amt_ntd"],
-                "pay_amt_ntd": s["pay_amt_ntd"],
-                "utilization_ratio": s["utilization_ratio"],
-                "pay_to_bill_ratio": s["pay_to_bill_ratio"],
+                "payment_standing": _describe_pay_status(s["pay_status"]),
+                "statement_balance_ntd": s["bill_amt_ntd"],
+                "payment_received_ntd": s["pay_amt_ntd"],
+                "credit_utilization_pct": round(s["utilization_ratio"] * 100, 1)
+                if s["utilization_ratio"] is not None
+                else None,
+                "payment_to_prior_bill_pct": round(s["pay_to_bill_ratio"] * 100, 1)
+                if s["pay_to_bill_ratio"] is not None
+                else None,
             }
             for s in detail["snapshots"]
         ],
-        "scores": detail["scores"],
         "case": {
             "status": detail["case"]["status"],
             "note": detail["case"]["note"],
@@ -161,23 +226,15 @@ def _build_borrower_context(detail: dict) -> dict:
     }
 
 
-def _deterministic_grounded_reply(message: str, ctx: dict) -> str:
+def _deterministic_grounded_reply(message: str, ctx: dict, raw_detail: dict) -> str:
     """Grounded fallback responder when GEMINI_API_KEY is unset (or for offline testing)."""
     q = message.lower()
-    bid = ctx["borrower_id"]
+    bid = ctx["account_id"]
     limit_ntd = ctx["credit_limit_ntd"]
-    aug_xgb = next(
-        (s for s in ctx["scores"] if s["cutoff_month"] == "august" and s["model_name"] == "xgboost"),
-        ctx["scores"][-1] if ctx["scores"] else None,
-    )
-    aug_gru = next(
-        (s for s in ctx["scores"] if s["cutoff_month"] == "august" and s["model_name"] == "gru"),
-        None,
-    )
-    aug_snap = next((s for s in ctx["monthly_snapshots"] if s["month"] == "august"), None)
+    aug_snap = next((s for s in ctx["monthly_statements"] if s["month"] == "august"), None)
 
     if "draft" in q and ("email" in q or "outreach" in q):
-        bill = aug_snap["bill_amt_ntd"] if aug_snap else 0.0
+        bill = aug_snap["statement_balance_ntd"] if aug_snap else 0.0
         return (
             f"Draft Outreach Email (NOT SENT — review before sending):\n\n"
             f"Subject: Account Check-In & Repayment Support — Account #{bid}\n\n"
@@ -189,47 +246,37 @@ def _deterministic_grounded_reply(message: str, ctx: dict) -> str:
         )
 
     if "limit" in q:
-        return f"Borrower #{bid} has a credit limit of NT$ {limit_ntd:,.0f}."
+        return f"Account #{bid} has a credit limit of NT$ {limit_ntd:,.0f}."
 
-    if "trajectory" in q or "june" in q or "july" in q:
-        primary_name = ctx["primary_model"].split(" ")[0]
-        traj = [
-            f"{s['cutoff_month'].title()}: {(s['score'] * 100):.1f}%"
-            for s in ctx["scores"]
-            if s["model_name"] == primary_name
-        ]
-        return f"Risk trajectory for Borrower #{bid} ({ctx['primary_model']}): " + ", ".join(traj) + "."
+    if "trajectory" in q or "trend" in q or "june" in q or "july" in q:
+        traj = [f"{m.title()}: {v}" for m, v in ctx["risk_trend_by_statement"].items()]
+        return f"Risk trend for Account #{bid}: " + ", ".join(traj) + "."
 
     if "factor" in q or "driver" in q or "why" in q or "shap" in q:
-        if aug_xgb and aug_xgb.get("shap_factors"):
-            lines = [
-                f["sentence"].replace(", SHAP ", " (impact ") .replace("SHAP ", "")
-                for f in aug_xgb["shap_factors"]
-            ]
-            # Strip numeric SHAP impact if present for clean domain phrasing
-            clean_lines = [re.sub(r"\s*\((?:impact|SHAP)?\s*[+-]?\d+\.\d+\)", "", ln) for ln in lines]
-            prefix = "Top August risk drivers" if "shap" not in q else "Top August SHAP risk drivers"
-            return f"{prefix} for Account #{bid}: " + "; ".join(clean_lines) + "."
+        drivers = ctx.get("august_key_risk_drivers") or []
+        if drivers:
+            prefix = "Top August SHAP risk drivers" if "shap" in q else "Key August risk drivers"
+            return f"{prefix} for Account #{bid}: " + " ".join(drivers)
 
-    if "attention" in q or "weight" in q:
-        if aug_gru and aug_gru.get("attention_weights"):
-            w = aug_gru["attention_weights"]
-            return f"Monthly risk attention weights for Account #{bid} (April–August): {w}."
+    if "attention" in q or "weight" in q or "focus" in q:
+        if ctx.get("monthly_risk_focus_april_to_august"):
+            return f"Monthly risk attention weights for Account #{bid}: {ctx['monthly_risk_focus_april_to_august']}."
 
     if "case" in q or "status" in q:
-        return f"Borrower #{bid} currently has case status '{ctx['case']['status']}'."
+        return f"Account #{bid} currently has case status '{ctx['case']['status']}'."
 
     if "bill" in q or "payment" in q or "august" in q or "september" in q:
         if aug_snap:
             return (
-                f"For Borrower #{bid} in August: bill is NT$ {aug_snap['bill_amt_ntd']:,.0f}, "
-                f"payment is NT$ {aug_snap['pay_amt_ntd']:,.0f}, repayment status is {aug_snap['pay_status']}."
+                f"For Account #{bid} in August: statement balance is NT$ {aug_snap['statement_balance_ntd']:,.0f}, "
+                f"payment received is NT$ {aug_snap['payment_received_ntd']:,.0f}, "
+                f"and payment standing is '{aug_snap['payment_standing']}'."
             )
 
-    score_pct = f"{(aug_xgb['score'] * 100):.1f}%" if aug_xgb else "N/A"
+    aug_risk = ctx["risk_trend_by_statement"].get("august", "N/A")
     return (
-        f"Borrower #{bid} has a credit limit of NT$ {limit_ntd:,.0f}, an August {ctx['primary_model']} "
-        f"calibrated risk score of {score_pct}, and case status '{ctx['case']['status']}'."
+        f"Account #{bid} has a credit limit of NT$ {limit_ntd:,.0f}, an August estimated default risk "
+        f"of {aug_risk}, and case status '{ctx['case']['status']}'."
     )
 
 
@@ -242,13 +289,13 @@ def generate_copilot_reply(message: str, borrower_detail: dict) -> str:
     ctx = _build_borrower_context(borrower_detail)
 
     if not cfg.GEMINI_API_KEY:
-        return _deterministic_grounded_reply(message, ctx)
+        return _deterministic_grounded_reply(message, ctx, borrower_detail)
 
     system_instruction = (
         "You are CreditPulse Risk Assistant, helping a credit risk analyst review a single cardholder account. "
-        "Speak in clear, plain banking and credit-risk language (credit limit, statement balance, payment-to-bill ratio, "
-        "credit utilization, past-due standing, sudden repayment drops). "
-        "Do NOT use machine learning or backend jargon (never mention XGBoost, GRU, SHAP, neural networks, calibration, "
+        "Explain the WHY behind the account's risk clearly in plain banking and credit-risk language "
+        "(credit limit, statement balance, payment-to-bill coverage, credit utilization, past-due standing, sudden repayment drops). "
+        "Do NOT use machine learning or backend jargon (never mention XGBoost, GRU, SHAP, importance scores, calibration, "
         "datasets, splits, JSON, databases, APIs, or internal model versions). "
         "Rules: (1) Only discuss the selected account in the context below. "
         "(2) Never invent numbers; if a detail is not in the account record, say it is not available in the account record. "
@@ -269,4 +316,4 @@ def generate_copilot_reply(message: str, borrower_detail: dict) -> str:
         data = resp.json()
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception:
-        return _deterministic_grounded_reply(message, ctx)
+        return _deterministic_grounded_reply(message, ctx, borrower_detail)

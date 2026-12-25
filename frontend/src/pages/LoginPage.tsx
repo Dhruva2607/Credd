@@ -11,8 +11,8 @@ interface AuthRes {
 export function LoginPage() {
   const navigate = useNavigate();
   const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState('analyst@creditpulse.dev');
-  const [password, setPassword] = useState('CreditPulseDemo2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -124,7 +124,7 @@ export function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="analyst@creditpulse.dev"
                   required
-                  className="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface focus:border-outline-strong focus:ring-1 focus:ring-primary"
+                  className="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant/40 focus:border-outline-strong focus:ring-1 focus:ring-primary"
                 />
               </label>
 
@@ -134,11 +134,24 @@ export function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder="Enter your password"
                   required
-                  className="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface focus:border-outline-strong focus:ring-1 focus:ring-primary"
+                  className="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant/40 focus:border-outline-strong focus:ring-1 focus:ring-primary"
                 />
               </label>
+
+              {!isSignUp && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('analyst@creditpulse.dev');
+                    setPassword('CreditPulseDemo2026!');
+                  }}
+                  className="self-start text-body-sm text-on-surface-variant hover:text-on-surface underline"
+                >
+                  Use demo analyst credentials
+                </button>
+              )}
 
               <button
                 type="submit"

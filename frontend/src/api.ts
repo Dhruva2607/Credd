@@ -130,5 +130,6 @@ export interface ThresholdSimulatorResponse {
   precision: number;
   recall: number;
   total_outreach_cost_ntd: number;
+  curve: Array<{ threshold: number; recall: number; precision: number }>;
   note: string;
 }

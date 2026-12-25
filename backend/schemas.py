@@ -93,6 +93,12 @@ class BorrowerDetailResponse(BaseModel):
     case: CaseOut
 
 
+class ThresholdCurvePoint(BaseModel):
+    threshold: float
+    recall: float
+    precision: float
+
+
 class ThresholdSimulatorResponse(BaseModel):
     split: str = "val"
     cutoff_month: str
@@ -108,6 +114,7 @@ class ThresholdSimulatorResponse(BaseModel):
     precision: float
     recall: float
     total_outreach_cost_ntd: float
+    curve: list[ThresholdCurvePoint] = []
     note: str = "Uses validation data also used for calibration; numbers may be slightly optimistic."
 
 

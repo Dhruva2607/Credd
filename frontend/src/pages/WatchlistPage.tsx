@@ -146,11 +146,11 @@ export function WatchlistPage() {
             <option value="false">Steady Repayment</option>
           </select>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 min-w-0">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'score' | 'borrower_id' | 'limit_bal_ntd')}
-              className="flex-1 px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md"
+              className="min-w-0 flex-1 px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md"
             >
               <option value="score">Sort: Default Risk</option>
               <option value="limit_bal_ntd">Sort: Credit Limit</option>
@@ -159,10 +159,10 @@ export function WatchlistPage() {
             <button
               type="button"
               onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')}
-              className="px-3 py-2 rounded-sm border border-outline bg-surface-container-low font-mono text-mono-md"
+              className="shrink-0 px-3 py-2 rounded-sm border border-outline bg-surface-container-low font-mono text-mono-md"
               title="Toggle sort direction"
             >
-              {sortDir === 'desc' ? 'High→Low' : 'Low→High'}
+              {sortDir === 'desc' ? '↓ Desc' : '↑ Asc'}
             </button>
           </div>
         </section>

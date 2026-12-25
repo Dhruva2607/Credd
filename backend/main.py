@@ -30,6 +30,7 @@ from backend.schemas import (
     ChatResponse,
     ScoreDetailOut,
     SnapshotOut,
+    ThresholdCurvePoint,
     ThresholdSimulatorResponse,
     TokenResponse,
     UserOut,
@@ -346,6 +347,21 @@ def simulate_threshold(
     precision = (tp / flagged) if flagged > 0 else 0.0
     recall = (tp / (tp + fn)) if (tp + fn) > 0 else 0.0
 
+    curve = []
+    for t_pct in range(10, 91, 10):
+        t_val = t_pct / 100.0
+        c_tp = sum(1 for y, s in rows if s >= t_val and y == 1)
+        c_fp = sum(1 for y, s in rows if s >= t_val and y == 0)
+        c_fn = sum(1 for y, s in rows if s < t_val and y == 1)
+        c_flag = c_tp + c_fp
+        curve.append(
+            ThresholdCurvePoint(
+                threshold=t_val,
+                recall=round((c_tp / (c_tp + c_fn)) if (c_tp + c_fn) > 0 else 0.0, 4),
+                precision=round((c_tp / c_flag) if c_flag > 0 else 0.0, 4),
+            )
+        )
+
     return ThresholdSimulatorResponse(
         cutoff_month=cutoff,
         model_name=primary_model,
@@ -360,6 +376,7 @@ def simulate_threshold(
         precision=round(precision, 4),
         recall=round(recall, 4),
         total_outreach_cost_ntd=round(flagged * outreach_cost_ntd, 2),
+        curve=curve,
     )
 
 
