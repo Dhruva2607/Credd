@@ -234,12 +234,14 @@ export function BorrowerDetailPage() {
                 </div>
               </section>
 
-              {/* Bill and Payment Chart (NT$) */}
+              {/* Bill and Payment Chart */}
               <section className="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-headline text-headline-md">Monthly Statements &amp; Payments (NT$)</h2>
+                  <h2 className="font-headline text-headline-md">
+                    Monthly Statements &amp; Payments ({detail.currency})
+                  </h2>
                   <span className="text-body-sm text-on-surface-variant">
-                    6-month billing cycle overview
+                    {detail.snapshots.length}-month billing cycle overview
                   </span>
                 </div>
                 <div className="w-full overflow-x-auto">
@@ -287,7 +289,7 @@ export function BorrowerDetailPage() {
                                 fontFamily="Source Code Pro, monospace"
                                 fontSize="11"
                               >
-                                {`NT$ ${formatNtdAxis(t * maxBillOrPay)}`}
+                                {`${detail.currency} ${formatNtdAxis(t * maxBillOrPay)}`}
                               </text>
                             </g>
                           );
@@ -312,7 +314,7 @@ export function BorrowerDetailPage() {
                                 rx="2"
                                 fill="#0D0D0F"
                               >
-                                <title>{`${sn.month_name} Statement Balance: NT$ ${sn.bill_amt_ntd.toLocaleString()}`}</title>
+                                <title>{`${sn.month_name} Statement Balance: ${detail.currency} ${sn.bill_amt_ntd.toLocaleString()}`}</title>
                               </rect>
                               <rect
                                 x={cx + gap / 2}
@@ -322,7 +324,7 @@ export function BorrowerDetailPage() {
                                 rx="2"
                                 fill="#1D4ED8"
                               >
-                                <title>{`${sn.month_name} Payment Received: NT$ ${sn.pay_amt_ntd.toLocaleString()}`}</title>
+                                <title>{`${sn.month_name} Payment Received: ${detail.currency} ${sn.pay_amt_ntd.toLocaleString()}`}</title>
                               </rect>
                               <text
                                 x={cx}
@@ -356,10 +358,10 @@ export function BorrowerDetailPage() {
                 </div>
                 <div className="flex items-center gap-6 text-body-sm text-on-surface-variant">
                   <span className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-primary inline-block rounded-sm" /> Statement Balance (NT$)
+                    <span className="w-3 h-3 bg-primary inline-block rounded-sm" /> Statement Balance ({detail.currency})
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-tertiary inline-block rounded-sm" /> Payment Received (NT$)
+                    <span className="w-3 h-3 bg-tertiary inline-block rounded-sm" /> Payment Received ({detail.currency})
                   </span>
                 </div>
               </section>

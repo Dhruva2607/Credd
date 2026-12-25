@@ -13,6 +13,7 @@ export function ThresholdPage() {
     const parsed = saved ? parseFloat(saved) : NaN;
     return Number.isFinite(parsed) && parsed >= 0.1 && parsed <= 0.9 ? parsed : 0.35;
   });
+  const [currency, setCurrency] = useState<'TWD' | 'USD' | 'INR' | 'EUR' | 'GBP'>('TWD');
   const [costNtd, setCostNtd] = useState(500);
   const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
   const [data, setData] = useState<ThresholdSimulatorResponse | null>(null);
@@ -102,15 +103,27 @@ export function ThresholdPage() {
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="font-label text-label-sm">Estimated Outreach Cost per Account (NT$)</span>
+            <span className="font-label text-label-sm">Estimated Outreach Cost per Account ({currency})</span>
             <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as 'TWD' | 'USD' | 'INR' | 'EUR' | 'GBP')}
+                aria-label="Outreach Cost Currency"
+                className="px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest text-body-md font-mono"
+              >
+                <option value="TWD">TWD</option>
+                <option value="USD">USD</option>
+                <option value="INR">INR</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
               <input
                 type="number"
                 min={0}
                 step="any"
                 value={costNtd}
                 onChange={(e) => setCostNtd(Math.max(0, Number(e.target.value)))}
-                className="flex-1 min-w-[140px] px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"
+                className="flex-1 min-w-[120px] px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"
               />
               <button
                 type="button"
@@ -173,7 +186,7 @@ export function ThresholdPage() {
               <div className="bg-surface-container-lowest border border-outline rounded-md p-5">
                 <div className="font-label text-label-sm text-on-surface-variant">Estimated Outreach Budget</div>
                 <div className="font-display text-display-lg text-on-surface mt-2 tabular-nums">
-                  NT$ {data.total_outreach_cost_ntd.toLocaleString()}
+                  {currency} {data.total_outreach_cost_ntd.toLocaleString()}
                 </div>
                 <div className="text-body-sm text-on-surface-variant mt-1">
                   Unflagged defaults: {data.missed_defaulters.toLocaleString()}
