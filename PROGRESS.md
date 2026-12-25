@@ -37,3 +37,35 @@
 
 ### Open Questions
 - None for Week 1. Ready to proceed to Week 2 (GRU with temporal attention, calibration, SHAP, and final test evaluation).
+
+
+## Week 1 Plan Alignment Update (Currency-Free Features & `ml/` Package)
+
+### Built / Updated
+- Migrated `src/` to `ml/` (`ml/__init__.py`, `ml/config.py`, `ml/data_audit.py`, `ml/splits.py`, `ml/features.py`, `ml/train_baselines.py`) to match the updated plan (`ml/features.py` -> `build_sequence_features(df, cutoff_month)`).
+- `ml/data_audit.py`: Added quantitative check confirming `PAY_AMT_t` pays `BILL_AMT_(t-1)` (`4,066`–`4,616` exact matches/month vs `582`–`671` for same-month bill) and verified `LIMIT_BAL <= 0` count is `0`.
+- `ml/features.py`: Implemented `build_sequence_features(df, cutoff_month)` with the exact 6 currency-free features per month (`utilization_ratio` [0..3], `pay_to_bill_ratio` [0..5], `no_previous_bill`, `bill_change_pct` [-3..3], `pay_to_limit_ratio` [0..5], `pay_status`), rejecting `LIMIT_BAL <= 0`, and skipping `no_previous_bill == 1` months in the MoM `pay_to_bill_ratio` drop rule.
+- `ml/train_baselines.py`: Re-trained Logistic Regression and XGBoost on the currency-free features (`18`, `24`, `30` features for June, July, August) on `train` and evaluated on `val` only.
+- `tests/test_week1_leakage_and_data.py`: Expanded to 9 tests, adding `LIMIT_BAL <= 0` rejection, scale invariance (multiplying `LIMIT_BAL`, `BILL_AMT`, `PAY_AMT` by `7.5` leaves every feature unchanged), finite-value checks across all 30,000 rows, and `no_previous_bill` MoM skipping.
+
+### Commands
+```powershell
+.\.venv\Scripts\python.exe -m ml.data_audit
+.\.venv\Scripts\python.exe -m ml.train_baselines
+.\.venv\Scripts\pytest.exe -v tests/test_week1_leakage_and_data.py
+```
+
+### Results (Validation Only — Test Set Untouched)
+- **June (18 features, train MoM thresh `-0.7664`):**
+  - Logistic Regression: `PR-AUC=0.4132`, `R@10%=0.2472`, `Brier=0.2226` | NYL (`n=3742`): `PR-AUC=0.2102`, `R@10%=0.1279`, `Brier=0.2112`
+  - XGBoost: `PR-AUC=0.4489`, `R@10%=0.2643`, `Brier=0.2069` | NYL (`n=3742`): `PR-AUC=0.2458`, `R@10%=0.1649`, `Brier=0.1892`
+- **July (24 features, train MoM thresh `-0.8612`):**
+  - Logistic Regression: `PR-AUC=0.4313`, `R@10%=0.2603`, `Brier=0.2183` | NYL (`n=3527`): `PR-AUC=0.1932`, `R@10%=0.1092`, `Brier=0.2023`
+  - XGBoost: `PR-AUC=0.4828`, `R@10%=0.2673`, `Brier=0.1993` | NYL (`n=3527`): `PR-AUC=0.2599`, `R@10%=0.2060`, `Brier=0.1746`
+- **August (30 features, train MoM thresh `-0.9292`):**
+  - Logistic Regression: `PR-AUC=0.4535`, `R@10%=0.2774`, `Brier=0.2110` | NYL (`n=3355`): `PR-AUC=0.1872`, `R@10%=0.1218`, `Brier=0.1915`
+  - XGBoost: `PR-AUC=0.5035`, `R@10%=0.2824`, `Brier=0.1907` | NYL (`n=3355`): `PR-AUC=0.2618`, `R@10%=0.2156`, `Brier=0.1608`
+- **Pytest:** `9 passed in 5.15s`
+
+### Open Questions
+- Ready for Week 2 (GRU with temporal attention, calibration, SHAP, change rule, and final test evaluation).

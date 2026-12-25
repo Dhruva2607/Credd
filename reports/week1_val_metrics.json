@@ -1,22 +1,43 @@
 {
   "june": {
-    "n_features": 33,
+    "n_features": 18,
+    "feature_names": [
+      "april_utilization_ratio",
+      "april_pay_to_bill_ratio",
+      "april_no_previous_bill",
+      "april_bill_change_pct",
+      "april_pay_to_limit_ratio",
+      "april_pay_status",
+      "may_utilization_ratio",
+      "may_pay_to_bill_ratio",
+      "may_no_previous_bill",
+      "may_bill_change_pct",
+      "may_pay_to_limit_ratio",
+      "may_pay_status",
+      "june_utilization_ratio",
+      "june_pay_to_bill_ratio",
+      "june_no_previous_bill",
+      "june_bill_change_pct",
+      "june_pay_to_limit_ratio",
+      "june_pay_status"
+    ],
+    "mom_drop_threshold_train": -0.7663655638694763,
     "logistic_regression": {
       "all_val": {
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.424415,
-        "recall_at_10pct": 0.264322,
-        "brier_score": 0.213884
+        "pr_auc": 0.413207,
+        "recall_at_10pct": 0.247236,
+        "brier_score": 0.222603
       },
       "not_yet_late_val": {
         "n": 3742,
         "positives": 649,
         "positive_rate": 0.173437,
-        "pr_auc": 0.235447,
-        "recall_at_10pct": 0.151002,
-        "brier_score": 0.195228
+        "pr_auc": 0.210161,
+        "recall_at_10pct": 0.127889,
+        "brier_score": 0.211182
       }
     },
     "xgboost": {
@@ -24,38 +45,65 @@
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.456107,
-        "recall_at_10pct": 0.265327,
-        "brier_score": 0.203462
+        "pr_auc": 0.448939,
+        "recall_at_10pct": 0.264322,
+        "brier_score": 0.206868
       },
       "not_yet_late_val": {
         "n": 3742,
         "positives": 649,
         "positive_rate": 0.173437,
-        "pr_auc": 0.261396,
-        "recall_at_10pct": 0.174114,
-        "brier_score": 0.18534
+        "pr_auc": 0.24581,
+        "recall_at_10pct": 0.164869,
+        "brier_score": 0.189201
       }
     }
   },
   "july": {
-    "n_features": 39,
+    "n_features": 24,
+    "feature_names": [
+      "april_utilization_ratio",
+      "april_pay_to_bill_ratio",
+      "april_no_previous_bill",
+      "april_bill_change_pct",
+      "april_pay_to_limit_ratio",
+      "april_pay_status",
+      "may_utilization_ratio",
+      "may_pay_to_bill_ratio",
+      "may_no_previous_bill",
+      "may_bill_change_pct",
+      "may_pay_to_limit_ratio",
+      "may_pay_status",
+      "june_utilization_ratio",
+      "june_pay_to_bill_ratio",
+      "june_no_previous_bill",
+      "june_bill_change_pct",
+      "june_pay_to_limit_ratio",
+      "june_pay_status",
+      "july_utilization_ratio",
+      "july_pay_to_bill_ratio",
+      "july_no_previous_bill",
+      "july_bill_change_pct",
+      "july_pay_to_limit_ratio",
+      "july_pay_status"
+    ],
+    "mom_drop_threshold_train": -0.8611625075340271,
     "logistic_regression": {
       "all_val": {
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.441422,
-        "recall_at_10pct": 0.276382,
-        "brier_score": 0.209125
+        "pr_auc": 0.431259,
+        "recall_at_10pct": 0.260302,
+        "brier_score": 0.218336
       },
       "not_yet_late_val": {
         "n": 3527,
         "positives": 568,
         "positive_rate": 0.161043,
-        "pr_auc": 0.221757,
-        "recall_at_10pct": 0.142606,
-        "brier_score": 0.183741
+        "pr_auc": 0.193187,
+        "recall_at_10pct": 0.109155,
+        "brier_score": 0.202286
       }
     },
     "xgboost": {
@@ -63,38 +111,71 @@
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.480807,
-        "recall_at_10pct": 0.260302,
-        "brier_score": 0.198147
+        "pr_auc": 0.482847,
+        "recall_at_10pct": 0.267337,
+        "brier_score": 0.19928
       },
       "not_yet_late_val": {
         "n": 3527,
         "positives": 568,
         "positive_rate": 0.161043,
-        "pr_auc": 0.255817,
-        "recall_at_10pct": 0.18662,
-        "brier_score": 0.171812
+        "pr_auc": 0.259931,
+        "recall_at_10pct": 0.205986,
+        "brier_score": 0.174566
       }
     }
   },
   "august": {
-    "n_features": 45,
+    "n_features": 30,
+    "feature_names": [
+      "april_utilization_ratio",
+      "april_pay_to_bill_ratio",
+      "april_no_previous_bill",
+      "april_bill_change_pct",
+      "april_pay_to_limit_ratio",
+      "april_pay_status",
+      "may_utilization_ratio",
+      "may_pay_to_bill_ratio",
+      "may_no_previous_bill",
+      "may_bill_change_pct",
+      "may_pay_to_limit_ratio",
+      "may_pay_status",
+      "june_utilization_ratio",
+      "june_pay_to_bill_ratio",
+      "june_no_previous_bill",
+      "june_bill_change_pct",
+      "june_pay_to_limit_ratio",
+      "june_pay_status",
+      "july_utilization_ratio",
+      "july_pay_to_bill_ratio",
+      "july_no_previous_bill",
+      "july_bill_change_pct",
+      "july_pay_to_limit_ratio",
+      "july_pay_status",
+      "august_utilization_ratio",
+      "august_pay_to_bill_ratio",
+      "august_no_previous_bill",
+      "august_bill_change_pct",
+      "august_pay_to_limit_ratio",
+      "august_pay_status"
+    ],
+    "mom_drop_threshold_train": -0.929194551706314,
     "logistic_regression": {
       "all_val": {
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.468755,
-        "recall_at_10pct": 0.282412,
-        "brier_score": 0.201487
+        "pr_auc": 0.453454,
+        "recall_at_10pct": 0.277387,
+        "brier_score": 0.211018
       },
       "not_yet_late_val": {
         "n": 3355,
         "positives": 501,
         "positive_rate": 0.149329,
-        "pr_auc": 0.218955,
-        "recall_at_10pct": 0.147705,
-        "brier_score": 0.170513
+        "pr_auc": 0.187161,
+        "recall_at_10pct": 0.121756,
+        "brier_score": 0.191538
       }
     },
     "xgboost": {
@@ -102,17 +183,17 @@
         "n": 4500,
         "positives": 995,
         "positive_rate": 0.221111,
-        "pr_auc": 0.510552,
-        "recall_at_10pct": 0.286432,
-        "brier_score": 0.189045
+        "pr_auc": 0.503472,
+        "recall_at_10pct": 0.282412,
+        "brier_score": 0.190657
       },
       "not_yet_late_val": {
         "n": 3355,
         "positives": 501,
         "positive_rate": 0.149329,
-        "pr_auc": 0.268556,
-        "recall_at_10pct": 0.223553,
-        "brier_score": 0.157658
+        "pr_auc": 0.261809,
+        "recall_at_10pct": 0.215569,
+        "brier_score": 0.160786
       }
     }
   }

@@ -4,8 +4,8 @@ import json
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.config import DATA_PROCESSED_DIR, ID_COL, SEED, TARGET_COL
-from src.data_audit import load_raw_dataframe
+from ml.config import DATA_PROCESSED_DIR, ID_COL, SEED, TARGET_COL
+from ml.data_audit import load_raw_dataframe
 
 
 def create_borrower_splits(df: pd.DataFrame | None = None, seed: int = SEED) -> dict:
@@ -16,11 +16,9 @@ def create_borrower_splits(df: pd.DataFrame | None = None, seed: int = SEED) -> 
     ids = df[ID_COL].values
     y = df[TARGET_COL].values
 
-    # First split: 70% train, 30% temp
     train_ids, temp_ids, _, temp_y = train_test_split(
         ids, y, test_size=0.30, random_state=seed, stratify=y
     )
-    # Second split: 50% of 30% -> 15% val, 15% test
     val_ids, test_ids = train_test_split(
         temp_ids, test_size=0.50, random_state=seed, stratify=temp_y
     )

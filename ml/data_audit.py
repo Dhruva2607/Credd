@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 import pandas as pd
 
-from src.config import (
+from ml.config import (
+    ID_COL,
+    LIMIT_COL,
+    MONTHS_CHRONOLOGICAL,
     RAW_XLS_PATH,
     REPORTS_DIR,
     TARGET_COL,
-    ID_COL,
-    MONTHS_CHRONOLOGICAL,
 )
 
 
@@ -17,8 +18,7 @@ def load_raw_dataframe(path: Path = RAW_XLS_PATH) -> pd.DataFrame:
     """Load the raw UCI Excel file with header=1 (row 0 is X1..X23, Y)."""
     if not path.exists():
         raise FileNotFoundError(f"Raw dataset not found at {path}")
-    df = pd.read_excel(path, header=1)
-    return df
+    return pd.read_excel(path, header=1)
 
 
 def verify_month_mapping(df: pd.DataFrame) -> list[dict]:
@@ -41,7 +41,6 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
 
     pay_cols = [m["pay"] for m in MONTHS_CHRONOLOGICAL]
     bill_cols = [m["bill"] for m in MONTHS_CHRONOLOGICAL]
-    pay_amt_cols = [m["pay_amt"] for m in MONTHS_CHRONOLOGICAL]
 
     pay_counts = {}
     for col in pay_cols:
@@ -60,6 +59,22 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
 
     zero_bill_counts = {col: int((df[col] == 0).sum()) for col in bill_cols}
     neg_bill_counts = {col: int((df[col] < 0).sum()) for col in bill_cols}
+    nonpos_limit_count = int((df[LIMIT_COL] <= 0).sum())
+
+    # Confirm payment in month t pays bill in month t-1 (e.g., positive bill in t-1 == payment in t)
+    exact_prev_bill_matches = {}
+    exact_same_bill_matches = {}
+    for idx in range(1, len(MONTHS_CHRONOLOGICAL)):
+        prev_m = MONTHS_CHRONOLOGICAL[idx - 1]
+        curr_m = MONTHS_CHRONOLOGICAL[idx]
+        pos_prev = df[prev_m["bill"]] > 0
+        pos_curr = df[curr_m["bill"]] > 0
+        exact_prev_bill_matches[curr_m["month"]] = int(
+            ((df[curr_m["pay_amt"]] == df[prev_m["bill"]]) & pos_prev).sum()
+        )
+        exact_same_bill_matches[curr_m["month"]] = int(
+            ((df[curr_m["pay_amt"]] == df[curr_m["bill"]]) & pos_curr).sum()
+        )
 
     default_counts = {int(k): int(v) for k, v in df[TARGET_COL].value_counts().sort_index().items()}
     default_rate = float(df[TARGET_COL].mean())
@@ -90,6 +105,7 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
         "cols": int(df.shape[1]),
         "unique_ids": int(df[ID_COL].nunique()),
         "total_missing_values": int(df.isna().sum().sum()),
+        "nonpositive_limit_bal_count": nonpos_limit_count,
         "default_counts": default_counts,
         "default_rate": round(default_rate, 6),
         "all_pay_codes": all_pay_codes,
@@ -97,6 +113,8 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
         "pay_counts_by_month": pay_counts,
         "zero_bill_counts": zero_bill_counts,
         "negative_bill_counts": neg_bill_counts,
+        "exact_payment_equals_prev_month_bill": exact_prev_bill_matches,
+        "exact_payment_equals_same_month_bill": exact_same_bill_matches,
         "sex_counts": sex_counts,
         "education_counts": edu_counts,
         "marriage_counts": mar_counts,
@@ -110,19 +128,24 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
         "# Week 1 Data Audit",
         "",
         f"- **Rows:** {audit['rows']} | **Columns:** {audit['cols']} | **Unique IDs:** {audit['unique_ids']}",
-        f"- **Missing values:** {audit['total_missing_values']}",
+        f"- **Missing values:** {audit['total_missing_values']} | **LIMIT_BAL <= 0:** {nonpos_limit_count}",
         f"- **Default rate:** {audit['default_rate']:.4%} ({default_counts[1]} defaults / {default_counts[0]} non-defaults)",
         "",
         "## Chronological Month Mapping Verified",
-        "| Month | Status | Bill | Payment | Zero Bills | Negative Bills |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Month | Status | Bill | Payment | Zero Bills | Negative Bills | Pay == Prev Bill | Pay == Same Bill |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for m in MONTHS_CHRONOLOGICAL:
+        m_name = m["month"]
+        prev_eq = exact_prev_bill_matches.get(m_name, "-")
+        same_eq = exact_same_bill_matches.get(m_name, "-")
         md_lines.append(
-            f"| {m['month'].title()} | `{m['pay']}` | `{m['bill']}` | `{m['pay_amt']}` "
-            f"| {zero_bill_counts[m['bill']]} | {neg_bill_counts[m['bill']]} |"
+            f"| {m_name.title()} | `{m['pay']}` | `{m['bill']}` | `{m['pay_amt']}` "
+            f"| {zero_bill_counts[m['bill']]} | {neg_bill_counts[m['bill']]} | {prev_eq} | {same_eq} |"
         )
     md_lines.extend([
+        "",
+        "Notice how `PAY_AMT_t` matches `BILL_AMT_(t-1)` thousands of times per month (e.g., ID 1 has July bill=689 and August payment=689), confirming payment in month `t` pays the previous month's bill.",
         "",
         "## Undocumented Codes",
         f"- **PAY codes observed:** `{all_pay_codes}`",
@@ -148,5 +171,5 @@ def run_audit(df: pd.DataFrame | None = None) -> dict:
 if __name__ == "__main__":
     result = run_audit()
     print(f"Audit complete: {result['rows']} rows, default_rate={result['default_rate']:.4%}")
-    print(f"PAY codes: {result['all_pay_codes']}")
-    print("Report saved to reports/week1_audit.json and reports/week1_audit.md")
+    print(f"Exact payment == prev bill counts: {result['exact_payment_equals_prev_month_bill']}")
+    print(f"Exact payment == same bill counts: {result['exact_payment_equals_same_month_bill']}")

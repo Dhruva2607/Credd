@@ -3,6 +3,7 @@
   "cols": 25,
   "unique_ids": 30000,
   "total_missing_values": 0,
+  "nonpositive_limit_bal_count": 0,
   "default_counts": {
     "0": 23364,
     "1": 6636
@@ -118,6 +119,20 @@
     "BILL_AMT3": 655,
     "BILL_AMT2": 669,
     "BILL_AMT1": 590
+  },
+  "exact_payment_equals_prev_month_bill": {
+    "may": 4616,
+    "june": 4361,
+    "july": 4083,
+    "august": 4087,
+    "september": 4066
+  },
+  "exact_payment_equals_same_month_bill": {
+    "may": 582,
+    "june": 648,
+    "july": 644,
+    "august": 636,
+    "september": 671
   },
   "sex_counts": {
     "1": 11888,

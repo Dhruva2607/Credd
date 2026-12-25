@@ -1,4 +1,4 @@
-"""Central configuration for CreditPulse Week 1 pipeline."""
+"""Central configuration for CreditPulse ML pipeline."""
 
 from pathlib import Path
 
@@ -30,7 +30,6 @@ MONTHS_CHRONOLOGICAL = [
     {"month": "september", "index": 5, "pay": "PAY_0", "bill": "BILL_AMT1", "pay_amt": "PAY_AMT1"},
 ]
 
-# Cutoff definitions: cutoff_month -> list of allowed month indices (0=April .. 4=August)
 CUTOFF_MONTHS = {
     "june": ["april", "may", "june"],
     "july": ["april", "may", "june", "july"],
@@ -38,3 +37,13 @@ CUTOFF_MONTHS = {
 }
 
 SEPTEMBER_COLS = ["PAY_0", "BILL_AMT1", "PAY_AMT1"]
+
+# Exact 6 currency-free features per month in April -> August order
+SEQUENCE_FEATURE_NAMES = [
+    "utilization_ratio",
+    "pay_to_bill_ratio",
+    "no_previous_bill",
+    "bill_change_pct",
+    "pay_to_limit_ratio",
+    "pay_status",
+]
