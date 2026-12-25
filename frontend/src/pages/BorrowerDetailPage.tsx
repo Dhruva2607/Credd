@@ -394,9 +394,9 @@ export function BorrowerDetailPage() {
                     Shows which billing months carried the most weight in the recent payment assessment.
                   </p>
                   <div className="flex flex-col gap-2">
-                    {augTimeline?.attention_weights?.map((w, idx) => (
+                    {augTimeline?.attention_weights?.slice(0, monthLabels.length).map((w, idx) => (
                       <div key={idx} className="flex items-center gap-3">
-                        <span className="w-14 font-label text-label-sm">{monthLabels[idx]}</span>
+                        <span className="w-20 shrink-0 font-label text-label-sm">{monthLabels[idx]}</span>
                         <div className="flex-1 h-3 bg-surface-container rounded-sm overflow-hidden">
                           <div
                             className="h-full bg-secondary"
