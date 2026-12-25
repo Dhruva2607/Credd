@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreditPulse — Risk Watchlist Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D0D0F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5E1E4',
+        'on-primary-container': '#0D0D0F',
+        'secondary': '#C81E3A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEC',
+        'on-secondary-container': '#680016',
+        'tertiary': '#1D4ED8',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#EFEFFF',
+        'on-tertiary-container': '#002682',
+        'surface': '#FDF4F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7EFF0',
+        'surface-container': '#F2E6E8',
+        'on-surface': '#0D0D0F',
+        'on-surface-variant': '#4A4547',
+        'outline': '#D5C5C8',
+        'outline-variant': '#E9E0E1',
+        'outline-strong': '#0D0D0F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003916',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-surface-container-lowest border-b border-outline sticky top-0 z-30">
+    <div class="max-w-[1320px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-8">
+        <!-- Brand Mark -->
+        <a href="#watchlist" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">CreditPulse</span>
+        </a>
+
+        <!-- Route Tabs -->
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+          <a href="#watchlist" aria-current="page" class="px-3 py-2 rounded-sm bg-surface-container-low border border-outline-strong font-label text-label-sm text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Watchlist</span>
+          </a>
+          <a href="#simulator" class="px-3 py-2 rounded-sm border border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Alert Thresholds</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Analyst Identity & Logout -->
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center" aria-hidden="true">NP</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">n.patel@creditpulse.io</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight">Senior Risk Analyst</span>
+          </div>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-strong font-label text-label-sm transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-sm">Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-[1320px] mx-auto px-6 py-8 flex flex-col gap-6">
+
+    <!-- Page Title & Review Cycle Indicator -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Risk Watchlist</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Review high-risk accounts, track outreach status, and inspect repayment history.
+        </p>
+      </div>
+
+      <!-- Statement Cycle Toggle -->
+      <div class="inline-flex items-center bg-surface-container-lowest border border-outline rounded-sm p-1 self-start sm:self-auto" role="group" aria-label="Statement Cycle">
+        <button id="cutoff-july" type="button" aria-pressed="true" class="cutoff-btn px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">July Statement Cycle</span>
+        </button>
+        <button id="cutoff-august" type="button" aria-pressed="false" class="cutoff-btn px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">August Statement Cycle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Row (4 Cards) -->
+    <section aria-label="Watchlist Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+      <!-- KPI 1 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Monitored Borrowers</h2>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">group</span>
+        </header>
+        <div>
+          <p id="kpi-total" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">6,000</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Active monitored accounts</p>
+        </div>
+      </article>
+
+      <!-- KPI 2 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">High-Risk Alerts</h2>
+          <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">warning</span>
+        </header>
+        <div>
+          <p id="kpi-alerts" data-design-text-token="display-lg" class="font-display text-display-lg text-secondary tabular-nums">418</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Above 50% alert threshold</p>
+        </div>
+      </article>
+
+      <!-- KPI 3 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Average Default Risk</h2>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">percent</span>
+        </header>
+        <div>
+          <p id="kpi-avg" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">21.4%</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Portfolio average risk</p>
+        </div>
+      </article>
+
+      <!-- KPI 4 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Open Cases</h2>
+          <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">inbox</span>
+        </header>
+        <div>
+          <p id="kpi-open" data-design-text-token="display-lg" class="font-display text-display-lg text-tertiary tabular-nums">142</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Awaiting analyst outreach</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section aria-label="Filter Watchlist" class="bg-surface-container-lowest border border-outline rounded-md p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- Search by Borrower ID -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full lg:w-72">
+        <span class="sr-only">Search by Borrower ID</span>
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+        <input id="search-input" type="search" placeholder="Search Borrower ID (e.g. 10482)" class="w-full pl-9 pr-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-outline-strong focus:ring-1 focus:ring-primary">
+      </label>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Risk Band</span>
+          <select id="risk-filter" class="px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface focus:border-outline-strong focus:ring-1 focus:ring-primary">
+            <option value="all">All Bands</option>
+            <option value="high">High (&gt; 60%)</option>
+            <option value="medium">Medium (30–60%)</option>
+            <option value="low">Low (&lt; 30%)</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Case Status</span>
+          <select id="status-filter" class="px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface focus:border-outline-strong focus:ring-1 focus:ring-primary">
+            <option value="all">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Paginated Watchlist Table -->
+    <section aria-label="Borrower Watchlist Table">
+      <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline rounded-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Borrower ID</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface text-right whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Credit Limit</span>
+                </th>
+                <th scope="col" aria-sort="descending" class="px-4 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Risk Score</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface text-right whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Latest Bill</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface text-right whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Payment vs. Bill</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Main Risk Reason</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Case Status</span>
+                </th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface text-right whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="watchlist-body" class="divide-y divide-outline-variant">
+              <!-- Populated by inline script -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-4 py-3 bg-surface-container-low border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p id="pagination-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+            Showing 1–6 of 12 borrowers
+          </p>
+          <div class="flex items-center gap-2">
+            <button id="prev-page" type="button" class="px-3 py-1.5 rounded-sm bg-surface-container-lowest border border-outline font-label text-label-sm text-on-surface hover:border-outline-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Previous</span>
+            </button>
+            <button id="next-page" type="button" class="px-3 py-1.5 rounded-sm bg-surface-container-lowest border border-outline font-label text-label-sm text-on-surface hover:border-outline-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Next</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const datasets = {
+        july: {
+          kpis: { total: '6,000', alerts: '418', avg: '21.4%', open: '142' },
+          rows: [
+            { id: '10482', limit: 'NT$ 80,000', risk: 78.4, bill: 'NT$ 74,210', ratio: '0.03', shap: 'Payments covered very little of bill', status: 'Open' },
+            { id: '20491', limit: 'NT$ 150,000', risk: 74.1, bill: 'NT$ 141,800', ratio: '0.05', shap: 'Balance approached credit limit', status: 'Open' },
+            { id: '18304', limit: 'NT$ 50,000', risk: 69.2, bill: 'NT$ 46,950', ratio: '0.04', shap: '2+ months consecutive repayment delay', status: 'Contacted' },
+            { id: '09217', limit: 'NT$ 240,000', risk: 63.8, bill: 'NT$ 198,400', ratio: '0.08', shap: 'Unpaid balance grew 34% in June', status: 'Open' },
+            { id: '31105', limit: 'NT$ 120,000', risk: 54.6, bill: 'NT$ 88,120', ratio: '0.14', shap: 'Minimum payment only for 3 cycles', status: 'Contacted' },
+            { id: '14920', limit: 'NT$ 300,000', risk: 46.2, bill: 'NT$ 164,500', ratio: '0.19', shap: 'July payment delayed by 1 month', status: 'Open' },
+            { id: '27841', limit: 'NT$ 100,000', risk: 38.9, bill: 'NT$ 61,300', ratio: '0.28', shap: 'Sharp rise in balance vs. limit', status: 'Closed' },
+            { id: '05612', limit: 'NT$ 180,000', risk: 22.4, bill: 'NT$ 42,100', ratio: '0.62', shap: 'Consistent partial repayments', status: 'Closed' },
+            { id: '40193', limit: 'NT$ 360,000', risk: 14.1, bill: 'NT$ 28,900', ratio: '0.95', shap: 'Full-balance settlement pattern', status: 'Closed' },
+            { id: '11894', limit: 'NT$ 200,000', risk: 11.7, bill: 'NT$ 19,450', ratio: '1.00', shap: 'On-time payments for 4 months', status: 'Closed' }
+          ]
+        },
+        august: {
+          kpis: { total: '6,000', alerts: '451', avg: '22.8%', open: '168' },
+          rows: [
+            { id: '10482', limit: 'NT$ 80,000', risk: 82.9, bill: 'NT$ 77,640', ratio: '0.02', shap: 'August payment missed after July delay', status: 'Open' },
+            { id: '20491', limit: 'NT$ 150,000', risk: 76.5, bill: 'NT$ 145,120', ratio: '0.04', shap: 'Balance exceeded 96% of limit', status: 'Open' },
+            { id: '09217', limit: 'NT$ 240,000', risk: 71.0, bill: 'NT$ 212,900', ratio: '0.06', shap: '3-month consecutive balance expansion', status: 'Open' },
+            { id: '18304', limit: 'NT$ 50,000', risk: 65.4, bill: 'NT$ 44,100', ratio: '0.09', shap: 'Restructured minimum payment', status: 'Contacted' },
+            { id: '31105', limit: 'NT$ 120,000', risk: 58.1, bill: 'NT$ 92,400', ratio: '0.11', shap: 'Payments covered very little of bill', status: 'Contacted' },
+            { id: '14920', limit: 'NT$ 300,000', risk: 49.0, bill: 'NT$ 171,200', ratio: '0.16', shap: '2-month lag in full settlement', status: 'Open' },
+            { id: '27841', limit: 'NT$ 100,000', risk: 34.2, bill: 'NT$ 55,000', ratio: '0.33', shap: 'Gradual balance paydown', status: 'Closed' },
+            { id: '05612', limit: 'NT$ 180,000', risk: 19.8, bill: 'NT$ 39,800', ratio: '0.71', shap: 'On-time August repayment', status: 'Closed' }
+          ]
+        }
+      };
+
+      let activeCutoff = 'july';
+      let currentPage = 1;
+      const pageSize = 6;
+
+      const tbody = document.getElementById('watchlist-body');
+      const searchInput = document.getElementById('search-input');
+      const riskFilter = document.getElementById('risk-filter');
+      const statusFilter = document.getElementById('status-filter');
+      const paginationSummary = document.getElementById('pagination-summary');
+      const prevBtn = document.getElementById('prev-page');
+      const nextBtn = document.getElementById('next-page');
+      const julyBtn = document.getElementById('cutoff-july');
+      const augBtn = document.getElementById('cutoff-august');
+
+      function riskBadge(risk) {
+        if (risk > 60) {
+          return '<span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">' + risk.toFixed(1) + '% · High</span></span>';
+        }
+        if (risk >= 30) {
+          return '<span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">' + risk.toFixed(1) + '% · Med</span></span>';
+        }
+        return '<span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">' + risk.toFixed(1) + '% · Low</span></span>';
+      }
+
+      function statusBadge(status) {
+        if (status === 'Open') {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-tertiary-container text-on-tertiary-container font-label text-label-sm"><span data-design-text-token="label-sm">Open</span></span>';
+        }
+        if (status === 'Contacted') {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm"><span data-design-text-token="label-sm">Contacted</span></span>';
+        }
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm"><span data-design-text-token="label-sm">Closed</span></span>';
+      }
+
+      function render() {
+        const data = datasets[activeCutoff];
+        document.getElementById('kpi-total').textContent = data.kpis.total;
+        document.getElementById('kpi-alerts').textContent = data.kpis.alerts;
+        document.getElementById('kpi-avg').textContent = data.kpis.avg;
+        document.getElementById('kpi-open').textContent = data.kpis.open;
+
+        const q = searchInput.value.trim().toLowerCase();
+        const rf = riskFilter.value;
+        const sf = statusFilter.value;
+
+        const filtered = data.rows.filter(function (row) {
+          if (q && row.id.toLowerCase().indexOf(q) === -1) return false;
+          if (rf === 'high' && row.risk <= 60) return false;
+          if (rf === 'medium' && (row.risk < 30 || row.risk > 60)) return false;
+          if (rf === 'low' && row.risk >= 30) return false;
+          if (sf !== 'all' && row.status !== sf) return false;
+          return true;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * pageSize;
+        const pageRows = filtered.slice(start, start + pageSize);
+
+        if (pageRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-10 text-center font-body text-body-md text-on-surface-variant">No borrowers match the selected filters.</td></tr>';
+        } else {
+          tbody.innerHTML = pageRows.map(function (r) {
+            return '<tr class="transition-colors duration-state-change hover:bg-surface-container-low">' +
+              '<td class="px-4 py-3 font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">#' + r.id + '</span></td>' +
+              '<td class="px-4 py-3 font-mono text-mono-md text-on-surface text-right tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">' + r.limit + '</span></td>' +
+              '<td class="px-4 py-3 whitespace-nowrap">' + riskBadge(r.risk) + '</td>' +
+              '<td class="px-4 py-3 font-mono text-mono-md text-on-surface text-right tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">' + r.bill + '</span></td>' +
+              '<td class="px-4 py-3 font-mono text-mono-md text-on-surface text-right tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">' + r.ratio + '</span></td>' +
+              '<td class="px-4 py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">' + r.shap + '</span></td>' +
+              '<td class="px-4 py-3 whitespace-nowrap">' + statusBadge(r.status) + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap">' +
+                '<button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline font-label text-label-sm transition-colors duration-state-change hover:border-outline-strong hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">' +
+                  '<span data-design-text-token="label-sm">Inspect</span>' +
+                  '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>' +
+                '</button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        const shownStart = filtered.length === 0 ? 0 : start + 1;
+        const shownEnd = Math.min(start + pageSize, filtered.length);
+        paginationSummary.textContent = 'Showing ' + shownStart + '–' + shownEnd + ' of ' + filtered.length + ' borrowers';
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+      }
+
+      function setCutoff(mode) {
+        activeCutoff = mode;
+        currentPage = 1;
+        julyBtn.setAttribute('aria-pressed', mode === 'july' ? 'true' : 'false');
+        augBtn.setAttribute('aria-pressed', mode === 'august' ? 'true' : 'false');
+        if (mode === 'july') {
+          julyBtn.className = 'cutoff-btn px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change';
+          augBtn.className = 'cutoff-btn px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+        } else {
+          augBtn.className = 'cutoff-btn px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change';
+          julyBtn.className = 'cutoff-btn px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+        }
+        render();
+      }
+
+      searchInput.addEventListener('input', function () { currentPage = 1; render(); });
+      riskFilter.addEventListener('change', function () { currentPage = 1; render(); });
+      statusFilter.addEventListener('change', function () { currentPage = 1; render(); });
+      prevBtn.addEventListener('click', function () { if (currentPage > 1) { currentPage--; render(); } });
+      nextBtn.addEventListener('click', function () { currentPage++; render(); });
+      julyBtn.addEventListener('click', function () { setCutoff('july'); });
+      augBtn.addEventListener('click', function () { setCutoff('august'); });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

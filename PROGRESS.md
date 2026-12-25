@@ -102,3 +102,37 @@
 
 ### Open Questions
 - Ready for Week 3 (PostgreSQL schema, idempotent seed script, FastAPI endpoints, and backend API tests; React frontend will wait for user's design template).
+
+
+## Week 3 (Backend): PostgreSQL Schema, Seed Script, FastAPI Endpoints, and API Tests
+
+### Built
+- `backend/config.py`, `backend/database.py`, `backend/models.py`: Defined SQLAlchemy 2.0 ORM tables (`users`, `borrowers` with `split`, `monthly_snapshots`, `model_scores` with `model_name`, `model_version`, `cutoff_month`, and `cases`). Supports PostgreSQL via `DATABASE_URL` and defaults locally to SQLite (`data/creditpulse.db`).
+- `backend/model_loader.py`: Singleton `ModelRegistry` loading `.keras` GRU model, `scaler.pkl`, `calibrators.pkl`, `xgb_*.joblib`, `logreg_*.joblib`, `frozen_config.json`, and `week2_test_comparison.json` once at API startup; imports `build_sequence_features` from `ml.features`.
+- `backend/seed.py`: Idempotent seed script seeding the demo analyst (`analyst@creditpulse.dev`), `9,000` borrowers (`4,500` `val` + `4,500` `test`), `54,000` monthly snapshots (NT$ amounts + currency-free ratios), `54,000` calibrated model scores (`xgboost` + `gru` across `june`, `july`, `august` with SHAP factors & attention weights), and `4,500` initial `open` cases for test borrowers.
+- `backend/auth.py` & `backend/schemas.py` & `backend/main.py`: Implemented JWT auth (`bcrypt`, token expiry, login rate limiting, `ALLOW_SIGNUP` toggle) and endpoints:
+  - `POST /api/auth/signup`, `POST /api/auth/login`
+  - `GET /api/watchlist` (test borrowers only, search, filter, sort, pagination)
+  - `GET /api/borrowers/{id}` (`404` for unknown or non-test borrowers)
+  - `PATCH /api/borrowers/{id}/case` (`open`/`contacted`/`closed`, note, `analyst_id`)
+  - `GET /api/metrics/threshold` (validation borrowers only, optimism disclaimer)
+  - `GET /api/metrics/models` (read-only final test comparison)
+- `tests/test_week3_api.py`: 8 API tests covering `401` on missing/bad tokens, disabled sign-up (`403`), login rate limit (`429`), test-only watchlist + pagination, `404` for unknown/non-test borrowers, invalid threshold/case `422`, and idempotent reseeding.
+
+### Commands
+```powershell
+.\.venv\Scripts\python.exe -m backend.seed
+.\.venv\Scripts\pytest.exe -v
+```
+
+### Results
+- `backend.seed` first run: `{'status': 'seeded', 'borrowers_added': 9000, 'total_borrowers': 9000}`
+- `backend.seed` second run: `{'status': 'already_seeded', 'borrowers_added': 0, 'total_borrowers': 9000}`
+- **Pytest:** `21 passed in 32.41s`
+
+### Problems & Resolutions
+- `email-validator` rejected `.local` TLD (`analyst@creditpulse.local`); updated default demo email to `analyst@creditpulse.dev`.
+- Updated `backend/auth.py` to read `cfg.LOGIN_RATE_LIMIT_PER_MIN` dynamically so runtime/test overrides take effect.
+
+### Open Questions
+- Waiting for the user's React design template before building the frontend (Week 3 UI & Week 4 UI).

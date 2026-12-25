@@ -1,0 +1,366 @@
+"""FastAPI application for CreditPulse."""
+
+from contextlib import asynccontextmanager
+import json
+import math
+from typing import Literal
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from backend import config as cfg
+from backend.auth import (
+    check_login_rate_limit,
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_password,
+)
+from backend.database import Base, engine, get_db
+from backend.model_loader import get_model_registry
+from backend.models import Borrower, Case, ModelScore, MonthlySnapshot, User
+from backend.schemas import (
+    AuthRequest,
+    BorrowerDetailResponse,
+    CaseOut,
+    CaseUpdateRequest,
+    ScoreDetailOut,
+    SnapshotOut,
+    ThresholdSimulatorResponse,
+    TokenResponse,
+    UserOut,
+    WatchlistItem,
+    WatchlistResponse,
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    get_model_registry()
+    yield
+
+
+app = FastAPI(title="CreditPulse API", version="1.0.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/auth/signup", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+def signup(payload: AuthRequest, db: Session = Depends(get_db)):
+    if not cfg.ALLOW_SIGNUP:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Sign-up is disabled on this environment.",
+        )
+    existing = db.scalar(select(User).where(User.email == payload.email.lower()))
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+    user = User(email=payload.email.lower(), password_hash=hash_password(payload.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    token = create_access_token(user.id, user.email)
+    return TokenResponse(access_token=token, user=UserOut(id=user.id, email=user.email))
+
+
+@app.post("/api/auth/login", response_model=TokenResponse)
+def login(payload: AuthRequest, request: Request, db: Session = Depends(get_db)):
+    check_login_rate_limit(request, payload.email)
+    user = db.scalar(select(User).where(User.email == payload.email.lower()))
+    if user is None or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password.",
+        )
+    token = create_access_token(user.id, user.email)
+    return TokenResponse(access_token=token, user=UserOut(id=user.id, email=user.email))
+
+
+@app.get("/api/watchlist", response_model=WatchlistResponse)
+def get_watchlist(
+    cutoff: Literal["june", "july", "august"] = Query(default="august"),
+    search: str | None = Query(default=None, description="Search by borrower ID"),
+    case_status: Literal["open", "contacted", "closed"] | None = Query(default=None),
+    not_yet_late: bool | None = Query(default=None),
+    change_flag: bool | None = Query(default=None),
+    min_score: float | None = Query(default=None, ge=0.0, le=1.0),
+    sort_by: Literal["score", "borrower_id", "limit_bal_ntd"] = Query(default="score"),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    registry = get_model_registry()
+    primary_model = registry.primary_model
+    primary_version = registry.primary_model_version
+
+    nyl_col = {
+        "june": Borrower.not_yet_late_june,
+        "july": Borrower.not_yet_late_july,
+        "august": Borrower.not_yet_late_august,
+    }[cutoff]
+
+    stmt = (
+        select(Borrower, ModelScore, Case)
+        .join(
+            ModelScore,
+            (ModelScore.borrower_id == Borrower.id)
+            & (ModelScore.model_name == primary_model)
+            & (ModelScore.model_version == primary_version)
+            & (ModelScore.cutoff_month == cutoff),
+        )
+        .outerjoin(Case, Case.borrower_id == Borrower.id)
+        .where(Borrower.split == "test")
+    )
+
+    if search:
+        search_clean = search.strip()
+        if search_clean.isdigit():
+            stmt = stmt.where(Borrower.id == int(search_clean))
+        else:
+            stmt = stmt.where(Borrower.id == -1)
+
+    if case_status is not None:
+        if case_status == "open":
+            stmt = stmt.where((Case.status == "open") | (Case.status.is_(None)))
+        else:
+            stmt = stmt.where(Case.status == case_status)
+
+    if not_yet_late is not None:
+        stmt = stmt.where(nyl_col == not_yet_late)
+
+    if change_flag is not None:
+        stmt = stmt.where(ModelScore.change_flag == change_flag)
+
+    if min_score is not None:
+        stmt = stmt.where(ModelScore.score >= min_score)
+
+    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    total_pages = max(1, math.ceil(total / page_size))
+
+    sort_col = {
+        "score": ModelScore.score,
+        "borrower_id": Borrower.id,
+        "limit_bal_ntd": Borrower.limit_bal_ntd,
+    }[sort_by]
+    order_expr = sort_col.asc() if sort_dir == "asc" else sort_col.desc()
+    stmt = stmt.order_by(order_expr, Borrower.id.asc()).offset((page - 1) * page_size).limit(page_size)
+
+    rows = db.execute(stmt).all()
+    items = []
+    for borrower, mscore, case in rows:
+        nyl_val = getattr(borrower, f"not_yet_late_{cutoff}")
+        items.append(
+            WatchlistItem(
+                borrower_id=borrower.id,
+                limit_bal_ntd=borrower.limit_bal_ntd,
+                model_name=mscore.model_name,
+                model_version=mscore.model_version,
+                cutoff_month=mscore.cutoff_month,
+                score=round(mscore.score, 6),
+                not_yet_late=nyl_val,
+                change_flag=mscore.change_flag,
+                case_status=case.status if case else "open",
+            )
+        )
+
+    return WatchlistResponse(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+    )
+
+
+@app.get("/api/borrowers/{borrower_id}", response_model=BorrowerDetailResponse)
+def get_borrower_detail(
+    borrower_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    borrower = db.scalar(
+        select(Borrower).where(Borrower.id == borrower_id, Borrower.split == "test")
+    )
+    if borrower is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Borrower not found")
+
+    snapshots = db.scalars(
+        select(MonthlySnapshot)
+        .where(MonthlySnapshot.borrower_id == borrower_id)
+        .order_by(MonthlySnapshot.month_index.asc())
+    ).all()
+
+    scores = db.scalars(
+        select(ModelScore)
+        .where(ModelScore.borrower_id == borrower_id)
+        .order_by(ModelScore.cutoff_month.asc(), ModelScore.model_name.asc())
+    ).all()
+
+    case = db.scalar(select(Case).where(Case.borrower_id == borrower_id))
+    registry = get_model_registry()
+
+    score_outs = []
+    for s in scores:
+        attn = json.loads(s.attention_weights_json) if s.attention_weights_json else None
+        shap_f = json.loads(s.shap_factors_json) if s.shap_factors_json else None
+        score_outs.append(
+            ScoreDetailOut(
+                model_name=s.model_name,
+                model_version=s.model_version,
+                cutoff_month=s.cutoff_month,
+                score=round(s.score, 6),
+                change_flag=s.change_flag,
+                attention_weights=attn,
+                attention_label="model attention" if attn is not None else None,
+                shap_factors=shap_f,
+                shap_label="model factors" if shap_f is not None else None,
+            )
+        )
+
+    case_out = (
+        CaseOut(
+            status=case.status,
+            note=case.note,
+            analyst_id=case.analyst_id,
+            updated_at=case.updated_at,
+        )
+        if case
+        else CaseOut(status="open", note="", analyst_id=None, updated_at=borrower.snapshots[0].borrower.case.updated_at if False else __import__("datetime").datetime.now(__import__("datetime").timezone.utc))
+    )
+
+    return BorrowerDetailResponse(
+        borrower_id=borrower.id,
+        limit_bal_ntd=borrower.limit_bal_ntd,
+        primary_model=registry.primary_model,
+        primary_model_version=registry.primary_model_version,
+        not_yet_late_june=borrower.not_yet_late_june,
+        not_yet_late_july=borrower.not_yet_late_july,
+        not_yet_late_august=borrower.not_yet_late_august,
+        snapshots=[
+            SnapshotOut(
+                month_index=sn.month_index,
+                month_name=sn.month_name,
+                pay_status=sn.pay_status,
+                bill_amt_ntd=sn.bill_amt_ntd,
+                pay_amt_ntd=sn.pay_amt_ntd,
+                utilization_ratio=sn.utilization_ratio,
+                pay_to_bill_ratio=sn.pay_to_bill_ratio,
+                no_previous_bill=sn.no_previous_bill,
+                bill_change_pct=sn.bill_change_pct,
+                pay_to_limit_ratio=sn.pay_to_limit_ratio,
+            )
+            for sn in snapshots
+        ],
+        scores=score_outs,
+        case=case_out,
+    )
+
+
+@app.patch("/api/borrowers/{borrower_id}/case", response_model=CaseOut)
+def update_borrower_case(
+    borrower_id: int,
+    payload: CaseUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    borrower = db.scalar(
+        select(Borrower).where(Borrower.id == borrower_id, Borrower.split == "test")
+    )
+    if borrower is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Borrower not found")
+
+    case = db.scalar(select(Case).where(Case.borrower_id == borrower_id))
+    if case is None:
+        case = Case(
+            borrower_id=borrower_id,
+            status=payload.status,
+            note=payload.note,
+            analyst_id=current_user.id,
+        )
+        db.add(case)
+    else:
+        case.status = payload.status
+        case.note = payload.note
+        case.analyst_id = current_user.id
+
+    db.commit()
+    db.refresh(case)
+    return CaseOut(
+        status=case.status,
+        note=case.note,
+        analyst_id=case.analyst_id,
+        updated_at=case.updated_at,
+    )
+
+
+@app.get("/api/metrics/threshold", response_model=ThresholdSimulatorResponse)
+def simulate_threshold(
+    threshold: float = Query(default=0.35, gt=0.0, lt=1.0),
+    cutoff: Literal["june", "july", "august"] = Query(default="august"),
+    outreach_cost_ntd: float = Query(default=500.0, ge=0.0),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    registry = get_model_registry()
+    primary_model = registry.primary_model
+    primary_version = registry.primary_model_version
+
+    rows = db.execute(
+        select(Borrower.default_label, ModelScore.score)
+        .join(
+            ModelScore,
+            (ModelScore.borrower_id == Borrower.id)
+            & (ModelScore.model_name == primary_model)
+            & (ModelScore.model_version == primary_version)
+            & (ModelScore.cutoff_month == cutoff),
+        )
+        .where(Borrower.split == "val")
+    ).all()
+
+    total_val = len(rows)
+    tp = sum(1 for y, s in rows if s >= threshold and y == 1)
+    fp = sum(1 for y, s in rows if s >= threshold and y == 0)
+    fn = sum(1 for y, s in rows if s < threshold and y == 1)
+    flagged = tp + fp
+    precision = (tp / flagged) if flagged > 0 else 0.0
+    recall = (tp / (tp + fn)) if (tp + fn) > 0 else 0.0
+
+    return ThresholdSimulatorResponse(
+        cutoff_month=cutoff,
+        model_name=primary_model,
+        model_version=primary_version,
+        threshold=round(threshold, 4),
+        outreach_cost_ntd=outreach_cost_ntd,
+        total_val_borrowers=total_val,
+        flagged_count=flagged,
+        defaulters_caught=tp,
+        good_borrowers_flagged=fp,
+        missed_defaulters=fn,
+        precision=round(precision, 4),
+        recall=round(recall, 4),
+        total_outreach_cost_ntd=round(flagged * outreach_cost_ntd, 2),
+    )
+
+
+@app.get("/api/metrics/models")
+def get_model_comparison(current_user: User = Depends(get_current_user)):
+    registry = get_model_registry()
+    return registry.test_comparison

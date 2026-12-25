@@ -14,6 +14,7 @@ __pycache__/
 # Data & large artifacts (keep split_ids.json & thresholds, ignore raw & large derived CSVs)
 data/raw/
 data/processed/features_*.csv
+data/*.db
 *.xls
 *.xlsx
 *.zip

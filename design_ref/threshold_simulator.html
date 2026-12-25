@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreditPulse — Threshold Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D0D0F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5E1E4',
+        'on-primary-container': '#0D0D0F',
+        'secondary': '#C81E3A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEC',
+        'on-secondary-container': '#680016',
+        'tertiary': '#1D4ED8',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#EFEFFF',
+        'on-tertiary-container': '#002682',
+        'surface': '#FDF4F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7EFF0',
+        'surface-container': '#F2E6E8',
+        'on-surface': '#0D0D0F',
+        'on-surface-variant': '#4A4547',
+        'outline': '#D5C5C8',
+        'outline-variant': '#E9E0E1',
+        'outline-strong': '#0D0D0F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003916',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar (Shared Shell) -->
+  <header class="bg-surface-container-lowest border-b border-outline sticky top-0 z-30">
+    <div class="max-w-[1320px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-8">
+        <a href="#watchlist" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">CreditPulse</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+          <a href="#watchlist" class="px-3 py-2 rounded-sm border border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Watchlist</span>
+          </a>
+          <a href="#simulator" aria-current="page" class="px-3 py-2 rounded-sm bg-surface-container-low border border-outline-strong font-label text-label-sm text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Alert Thresholds</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center" aria-hidden="true">NP</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">n.patel@creditpulse.io</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight">Senior Risk Analyst</span>
+          </div>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-strong font-label text-label-sm transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-sm">Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-[1320px] mx-auto px-6 py-8 flex flex-col gap-6">
+
+    <div class="flex flex-col gap-1">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Alert Thresholds</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Adjust the risk alert level to balance team outreach capacity and prevented losses.
+      </p>
+    </div>
+
+    <!-- Interactive Controls Card -->
+    <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- Alert Risk Level Slider -->
+      <div class="lg:col-span-6 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <label for="threshold-slider" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Alert Risk Level</label>
+          <span id="threshold-value" data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">50%</span>
+        </div>
+        <input id="threshold-slider" type="range" min="10" max="90" step="5" value="50" class="w-full accent-primary cursor-pointer">
+        <div class="flex justify-between font-mono text-mono-md text-on-surface-variant tabular-nums">
+          <span data-design-text-token="mono-md">10% (Flag more)</span>
+          <span data-design-text-token="mono-md">50% (Balanced)</span>
+          <span data-design-text-token="mono-md">90% (Flag fewest)</span>
+        </div>
+      </div>
+
+      <!-- Assumed Cost Inputs -->
+      <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cost per Outreach Call (NT$)</span>
+          <input id="cost-outreach" type="number" value="250" min="0" step="50" class="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline font-mono text-mono-md text-on-surface tabular-nums focus:border-outline-strong focus:ring-1 focus:ring-primary">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Avg. Loss per Default (NT$)</span>
+          <input id="loss-default" type="number" value="42000" min="1000" step="1000" class="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline font-mono text-mono-md text-on-surface tabular-nums focus:border-outline-strong focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+    </section>
+
+    <!-- Live Output Cards (4 Cards) -->
+    <section aria-label="Outreach Outcomes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Defaulters Caught</h2>
+          <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+        </header>
+        <div>
+          <p id="out-caught" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">62.4%</p>
+          <p id="out-tp-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1 tabular-nums">828 at-risk accounts</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">False Alarms</h2>
+          <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">notifications_active</span>
+        </header>
+        <div>
+          <p id="out-fp" data-design-text-token="display-lg" class="font-display text-display-lg text-secondary tabular-nums">412</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Good borrowers flagged</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Flagged Accounts</h2>
+          <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">flag</span>
+        </header>
+        <div>
+          <p id="out-total" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">1,240</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Out of 6,000 monitored</p>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col justify-between gap-2 h-full">
+        <header class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Estimated Net Savings</h2>
+          <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">payments</span>
+        </header>
+        <div>
+          <p id="out-savings" data-design-text-token="display-lg" class="font-display text-display-lg text-success tabular-nums">NT$ 11.8M</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Assuming 35% recover after outreach</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Outreach Tradeoff Curve -->
+    <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-6 flex flex-col gap-4">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Defaulters Caught vs. Alert Accuracy</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Crimson line shows your selected alert level</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+            <span class="w-3 h-0.5 bg-primary inline-block" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Defaulters Caught (%)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-tertiary">
+            <span class="w-3 h-0.5 bg-tertiary inline-block" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Alert Accuracy (%)</span>
+          </span>
+        </div>
+      </header>
+
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 800 260" class="w-full h-auto min-w-[520px]" role="img" aria-label="Precision and Recall Tradeoff Curve across Decision Thresholds">
+          <!-- Grid -->
+          <line x1="60" y1="30" x2="760" y2="30" stroke="#E9E0E1" stroke-width="1"></line>
+          <line x1="60" y1="80" x2="760" y2="80" stroke="#E9E0E1" stroke-width="1"></line>
+          <line x1="60" y1="130" x2="760" y2="130" stroke="#E9E0E1" stroke-width="1"></line>
+          <line x1="60" y1="180" x2="760" y2="180" stroke="#E9E0E1" stroke-width="1"></line>
+          <line x1="60" y1="220" x2="760" y2="220" stroke="#D5C5C8" stroke-width="1"></line>
+
+          <!-- Y labels -->
+          <text x="50" y="34" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">100%</text>
+          <text x="50" y="84" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">75%</text>
+          <text x="50" y="134" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">50%</text>
+          <text x="50" y="184" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">25%</text>
+          <text x="50" y="224" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">0%</text>
+
+          <!-- X labels (10% to 90%) -->
+          <text x="60" y="242" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">10%</text>
+          <text x="235" y="242" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">30%</text>
+          <text x="410" y="242" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">50%</text>
+          <text x="585" y="242" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">70%</text>
+          <text x="760" y="242" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">90%</text>
+
+          <!-- Recall Curve (Ink Black) -->
+          <polyline fill="none" stroke="#0D0D0F" stroke-width="2.5" points="60,44 147,56 235,72 322,88 410,106 497,128 585,154 672,182 760,204"></polyline>
+          <!-- Precision Curve (Cobalt) -->
+          <polyline fill="none" stroke="#1D4ED8" stroke-width="2.5" points="60,174 147,158 235,140 322,120 410,100 497,82 585,66 672,52 760,42"></polyline>
+
+          <!-- Moving Threshold Marker -->
+          <line id="marker-line" x1="410" y1="24" x2="410" y2="220" stroke="#C81E3A" stroke-width="2" stroke-dasharray="4 3"></line>
+          <rect id="marker-pill" x="384" y="8" width="52" height="20" rx="4" fill="#C81E3A"></rect>
+          <text id="marker-label" x="410" y="22" text-anchor="middle" fill="#FFFFFF" font-family="Source Code Pro, monospace" font-size="11" font-weight="700">50%</text>
+        </svg>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const slider = document.getElementById('threshold-slider');
+      const thresholdVal = document.getElementById('threshold-value');
+      const costOutreach = document.getElementById('cost-outreach');
+      const lossDefault = document.getElementById('loss-default');
+
+      const outCaught = document.getElementById('out-caught');
+      const outTpSub = document.getElementById('out-tp-sub');
+      const outFp = document.getElementById('out-fp');
+      const outTotal = document.getElementById('out-total');
+      const outSavings = document.getElementById('out-savings');
+
+      const markerLine = document.getElementById('marker-line');
+      const markerPill = document.getElementById('marker-pill');
+      const markerLabel = document.getElementById('marker-label');
+
+      const totalPositives = 1327;
+
+      function update() {
+        const t = Number(slider.value);
+        thresholdVal.textContent = t + '%';
+
+        // Plausible monotonic tradeoff curve
+        const recall = Math.max(0.12, Math.min(0.94, 0.98 - (t - 10) * 0.0095));
+        const precision = Math.max(0.24, Math.min(0.90, 0.25 + (t - 10) * 0.008));
+
+        const tp = Math.round(totalPositives * recall);
+        const flagged = Math.max(tp, Math.round(tp / precision));
+        const fp = flagged - tp;
+
+        const callCost = Number(costOutreach.value) || 0;
+        const avgLoss = Number(lossDefault.value) || 0;
+        const net = (tp * 0.35 * avgLoss) - (flagged * callCost);
+
+        outCaught.textContent = (recall * 100).toFixed(1) + '%';
+        outTpSub.textContent = tp.toLocaleString() + ' true positives';
+        outFp.textContent = fp.toLocaleString();
+        outTotal.textContent = flagged.toLocaleString();
+        outSavings.textContent = 'NT$ ' + (net / 1000000).toFixed(1) + 'M';
+
+        const x = 60 + ((t - 10) / 80) * 700;
+        markerLine.setAttribute('x1', x);
+        markerLine.setAttribute('x2', x);
+        markerPill.setAttribute('x', x - 26);
+        markerLabel.setAttribute('x', x);
+        markerLabel.textContent = t + '%';
+      }
+
+      slider.addEventListener('input', update);
+      costOutreach.addEventListener('input', update);
+      lossDefault.addEventListener('input', update);
+      update();
+    })();
+  </script>
+
+
+</body></html>

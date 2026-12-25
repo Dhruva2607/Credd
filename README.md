@@ -27,8 +27,19 @@ Download the dataset into `data/raw/default of credit card clients.xls` and run 
 .\.venv\Scripts\python.exe -m ml.gru_model
 .\.venv\Scripts\python.exe -m ml.calibrate_and_select
 .\.venv\Scripts\python.exe -m ml.evaluate_test
+.\.venv\Scripts\python.exe -m backend.seed
 .\.venv\Scripts\pytest.exe -v
 ```
+
+### Run the Backend API
+
+```powershell
+.\.venv\Scripts\uvicorn.exe backend.main:app --reload --port 8000
+```
+
+- Demo analyst credentials (local default): `analyst@creditpulse.dev` / `CreditPulseDemo2026!`
+- Set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/creditpulse` for PostgreSQL; defaults to `sqlite:///./data/creditpulse.db` locally.
+- Set `ALLOW_SIGNUP=false` for live demos.
 
 ## Final Test Set Comparison (`n = 4,500`, `22.13%` default rate)
 

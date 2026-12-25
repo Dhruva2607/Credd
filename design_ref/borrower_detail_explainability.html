@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreditPulse — Borrower #10482 Detail &amp; Explainability</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D0D0F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5E1E4',
+        'on-primary-container': '#0D0D0F',
+        'secondary': '#C81E3A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEC',
+        'on-secondary-container': '#680016',
+        'tertiary': '#1D4ED8',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#EFEFFF',
+        'on-tertiary-container': '#002682',
+        'surface': '#FDF4F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7EFF0',
+        'surface-container': '#F2E6E8',
+        'on-surface': '#0D0D0F',
+        'on-surface-variant': '#4A4547',
+        'outline': '#D5C5C8',
+        'outline-variant': '#E9E0E1',
+        'outline-strong': '#0D0D0F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003916',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar (Shared Shell) -->
+  <header class="bg-surface-container-lowest border-b border-outline sticky top-0 z-30">
+    <div class="max-w-[1320px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-8">
+        <a href="#watchlist" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">CreditPulse</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+          <a href="#watchlist" class="px-3 py-2 rounded-sm bg-surface-container-low border border-outline-strong font-label text-label-sm text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Watchlist</span>
+          </a>
+          <a href="#simulator" class="px-3 py-2 rounded-sm border border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Alert Thresholds</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center" aria-hidden="true">NP</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">n.patel@creditpulse.io</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight">Senior Risk Analyst</span>
+          </div>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-strong font-label text-label-sm transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-sm">Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-[1320px] mx-auto px-6 py-8 flex flex-col gap-6">
+
+    <!-- Contextual Header Bar -->
+    <div class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex flex-col gap-2">
+        <a href="#watchlist" class="inline-flex items-center gap-1.5 font-label text-label-sm text-tertiary hover:underline self-start">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to Watchlist</span>
+        </a>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Borrower #10482</h1>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-md tabular-nums">
+            <span data-design-text-token="mono-md">78.4% · High Risk</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6 border-t sm:border-t-0 pt-3 sm:pt-0 border-outline-variant">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Credit Limit</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">NT$ 80,000</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Statement Cycle</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">July Review</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Column Detail Grid (65% Left / 35% Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (65% -> 8 cols) — Visual Analytics -->
+      <div class="lg:col-span-8 flex flex-col gap-6">
+
+        <!-- Card 1: Monthly Bill & Payment History -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-6 flex flex-col gap-4">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Monthly Bill &amp; Payment History</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">April to July statement balances, payments, and late markers (NT$)</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                <span class="w-3 h-3 rounded-sm bg-primary inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Bill Amount</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                <span class="w-3 h-3 rounded-sm bg-tertiary inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Payment</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary">
+                <span class="w-2.5 h-2.5 rounded-full bg-secondary inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Delay</span>
+              </span>
+            </div>
+          </header>
+
+          <!-- Clean SVG Grouped Bar + Delay Chart -->
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 640 240" class="w-full h-auto min-w-[460px]" role="img" aria-label="Monthly Bill vs Payment Trajectory from April to July">
+              <!-- Horizontal grid lines -->
+              <line x1="64" y1="30" x2="610" y2="30" stroke="#E9E0E1" stroke-width="1"></line>
+              <line x1="64" y1="80" x2="610" y2="80" stroke="#E9E0E1" stroke-width="1"></line>
+              <line x1="64" y1="130" x2="610" y2="130" stroke="#E9E0E1" stroke-width="1"></line>
+              <line x1="64" y1="180" x2="610" y2="180" stroke="#D5C5C8" stroke-width="1"></line>
+
+              <!-- Y-axis labels -->
+              <text x="56" y="34" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">80k</text>
+              <text x="56" y="84" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">55k</text>
+              <text x="56" y="134" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">30k</text>
+              <text x="56" y="184" text-anchor="end" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">0</text>
+
+              <!-- April: Bill 38k, Pay 22k, On-time -->
+              <rect x="105" y="114" width="32" height="66" rx="2" fill="#0D0D0F"></rect>
+              <rect x="143" y="142" width="32" height="38" rx="2" fill="#1D4ED8"></rect>
+              <text x="139" y="202" text-anchor="middle" fill="#0D0D0F" font-family="Lato, sans-serif" font-size="12" font-weight="700">Apr</text>
+              <text x="139" y="220" text-anchor="middle" fill="#4A4547" font-family="Source Code Pro, monospace" font-size="11">0 mo delay</text>
+
+              <!-- May: Bill 51k, Pay 12k, 1 mo delay -->
+              <rect x="235" y="89" width="32" height="91" rx="2" fill="#0D0D0F"></rect>
+              <rect x="273" y="159" width="32" height="21" rx="2" fill="#1D4ED8"></rect>
+              <circle cx="289" cy="74" r="5" fill="#9B4500"></circle>
+              <text x="269" y="202" text-anchor="middle" fill="#0D0D0F" font-family="Lato, sans-serif" font-size="12" font-weight="700">May</text>
+              <text x="269" y="220" text-anchor="middle" fill="#9B4500" font-family="Source Code Pro, monospace" font-size="11">1 mo delay</text>
+
+              <!-- June: Bill 66k, Pay 4.5k, 2 mo delay -->
+              <rect x="365" y="59" width="32" height="121" rx="2" fill="#0D0D0F"></rect>
+              <rect x="403" y="171" width="32" height="9" rx="2" fill="#1D4ED8"></rect>
+              <circle cx="419" cy="44" r="5" fill="#C81E3A"></circle>
+              <text x="399" y="202" text-anchor="middle" fill="#0D0D0F" font-family="Lato, sans-serif" font-size="12" font-weight="700">Jun</text>
+              <text x="399" y="220" text-anchor="middle" fill="#C81E3A" font-family="Source Code Pro, monospace" font-size="11">2 mo delay</text>
+
+              <!-- July: Bill 74.2k, Pay 2.2k, 2 mo delay -->
+              <rect x="495" y="42" width="32" height="138" rx="2" fill="#0D0D0F"></rect>
+              <rect x="533" y="175" width="32" height="5" rx="2" fill="#1D4ED8"></rect>
+              <circle cx="549" cy="27" r="5" fill="#C81E3A"></circle>
+              <text x="529" y="202" text-anchor="middle" fill="#0D0D0F" font-family="Lato, sans-serif" font-size="12" font-weight="700">Jul</text>
+              <text x="529" y="220" text-anchor="middle" fill="#C81E3A" font-family="Source Code Pro, monospace" font-size="11">2 mo delay</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Card 2: Recent Payment Impact -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-6 flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Recent Payment Impact</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">Last 4 Months</span>
+          </header>
+
+          <div class="grid grid-cols-4 gap-3">
+            <!-- Apr: 8% -->
+            <div class="rounded-sm border border-outline bg-surface-container-low p-3 flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Apr</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">8%</span>
+            </div>
+            <!-- May: 14% -->
+            <div class="rounded-sm border border-outline bg-warning-container p-3 flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">May</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warning-container tabular-nums">14%</span>
+            </div>
+            <!-- Jun: 32% -->
+            <div class="rounded-sm border border-secondary bg-secondary-container p-3 flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-secondary-container">Jun</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary-container tabular-nums">32%</span>
+            </div>
+            <!-- Jul: 46% -->
+            <div class="rounded-sm border border-secondary bg-secondary p-3 flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-secondary">Jul</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary tabular-nums">46%</span>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Months highlighted in darker red had the greatest impact on this account&#39;s risk score.
+          </p>
+        </section>
+
+        <!-- Card 3: Key Risk Reasons -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-6 flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Key Risk Reasons</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Score Impact</span>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="flex flex-col gap-1.5 pb-3 border-b border-outline-variant">
+              <div class="flex items-center justify-between gap-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Payments covered only 3% of latest bill (down from 58%)</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums whitespace-nowrap">+18.4%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: 78%;"></div>
+              </div>
+            </li>
+
+            <li class="flex flex-col gap-1.5 pb-3 border-b border-outline-variant">
+              <div class="flex items-center justify-between gap-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Balance reached 92.8% of credit limit (NT$ 80,000)</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums whitespace-nowrap">+11.2%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: 52%;"></div>
+              </div>
+            </li>
+
+            <li class="flex flex-col gap-1.5 pb-3 border-b border-outline-variant">
+              <div class="flex items-center justify-between gap-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Two consecutive months of 2-month repayment delay</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums whitespace-nowrap">+8.7%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: 40%;"></div>
+              </div>
+            </li>
+
+            <li class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">On-time April settlement baseline</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums whitespace-nowrap">-4.1%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-success rounded-full" style="width: 20%;"></div>
+              </div>
+            </li>
+          </ul>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant pt-1">
+            These reasons highlight recent account activity for analyst review.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- Right Column (35% -> 4 cols) — Workflow & AI Copilot -->
+      <aside class="lg:col-span-4 flex flex-col gap-6">
+
+        <!-- Card 4: Case Action Panel -->
+        <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col gap-4">
+          <header>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Case Action Panel</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Update outreach status and log customer call notes</p>
+          </header>
+
+          <form id="case-form" class="flex flex-col gap-3">
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Case status</span>
+              <select id="case-status" class="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface focus:border-outline-strong focus:ring-1 focus:ring-primary">
+                <option value="Open" selected>Open</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Outreach notes</span>
+              <textarea id="case-notes" rows="3" placeholder="Called customer; offered 3-month EMI restructuring" class="w-full px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-outline-strong focus:ring-1 focus:ring-primary">Called customer; left voicemail regarding 3-month EMI restructuring option.</textarea>
+            </label>
+
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <span id="save-feedback" data-design-text-token="body-sm" class="font-body text-body-sm text-success" hidden>Case update saved</span>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="ml-auto inline-flex items-center justify-center px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-on-surface-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span data-design-text-token="label-lg">Save Update</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Card 5: Account Assistant -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">chat</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Account Assistant</h2>
+            </div>
+          </header>
+
+          <!-- Quick-prompt chips -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="quick-chip px-2.5 py-1 rounded-sm bg-surface-container-low border border-outline font-label text-label-sm text-on-surface hover:border-outline-strong transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Summarize this borrower&#39;s risk trend</span>
+            </button>
+            <button type="button" class="quick-chip px-2.5 py-1 rounded-sm bg-surface-container-low border border-outline font-label text-label-sm text-on-surface hover:border-outline-strong transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Draft a polite check-in email</span>
+            </button>
+            <button type="button" class="quick-chip px-2.5 py-1 rounded-sm bg-surface-container-low border border-outline font-label text-label-sm text-on-surface hover:border-outline-strong transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Compare last 2 months of payments</span>
+            </button>
+          </div>
+
+          <!-- Scrollable Chat Thread -->
+          <div id="chat-thread" class="flex flex-col gap-3 max-h-72 overflow-y-auto pr-1">
+            <div class="p-3 rounded-sm bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-tertiary">Assistant · Account #10482</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+                Borrower #10482 carries a 78.4% risk score. Risk is concentrated in June (32%) and July (46%), where payments dropped from 58% of the bill in April to 3% in July while the balance reached 92.8% of the credit limit.
+              </p>
+            </div>
+          </div>
+
+          <!-- Message Input Box -->
+          <form id="chat-form" class="flex items-center gap-2 pt-2 border-t border-outline-variant">
+            <input id="chat-input" type="text" placeholder="Ask about #10482 account..." class="flex-1 px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-outline-strong focus:ring-1 focus:ring-primary">
+            <button type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-primary text-on-primary hover:bg-on-surface-variant transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            </button>
+          </form>
+        </section>
+
+      </aside>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const caseForm = document.getElementById('case-form');
+      const saveFeedback = document.getElementById('save-feedback');
+      caseForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        saveFeedback.hidden = false;
+      });
+
+      const chatThread = document.getElementById('chat-thread');
+      const chatForm = document.getElementById('chat-form');
+      const chatInput = document.getElementById('chat-input');
+      const replies = {
+        "Summarize this borrower's risk trend": "Risk escalated sharply between May and July: bills rose from NT$ 38,000 to NT$ 74,210 while payments dropped from NT$ 22,000 to NT$ 2,200, triggering two consecutive 2-month delay flags.",
+        "Draft a polite check-in email": "Subject: Flexible Repayment Options for Your Account\n\nHi, we noticed recent balance increases on your card ending in 0482. If a short-term EMI plan would help keep your account on track, reply here or call us anytime.",
+        "Compare last 2 months of payments": "In June, the borrower paid NT$ 4,500 against a NT$ 66,000 bill (6.8%). In July, payment fell further to NT$ 2,200 against NT$ 74,210 (3.0%)."
+      };
+
+      function appendMessage(sender, text, isUser) {
+        const div = document.createElement('div');
+        div.className = isUser
+          ? 'p-3 rounded-sm bg-primary text-on-primary self-end max-w-[90%] flex flex-col gap-1'
+          : 'p-3 rounded-sm bg-surface-container-low border border-outline-variant flex flex-col gap-1';
+        div.innerHTML = '<span class="font-label text-label-sm ' + (isUser ? 'text-on-primary' : 'text-tertiary') + '">' + sender + '</span>' +
+          '<p class="font-body text-body-sm whitespace-pre-line">' + text + '</p>';
+        chatThread.appendChild(div);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      document.querySelectorAll('.quick-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const prompt = btn.textContent.trim();
+          appendMessage('You', prompt, true);
+          appendMessage('Assistant · Account #10482', replies[prompt] || 'Summary based on account #10482 history.', false);
+        });
+      });
+
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = chatInput.value.trim();
+        if (!val) return;
+        appendMessage('You', val, true);
+        chatInput.value = '';
+        appendMessage('Assistant · Account #10482', 'For #10482, the 78.4% risk score is mainly driven by payments covering only 3% of the latest bill (+18.4%) and the balance reaching 92.8% of the credit limit (+11.2%).', false);
+      });
+    })();
+  </script>
+
+
+</body></html>
