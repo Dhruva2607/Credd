@@ -104,8 +104,16 @@ export function BorrowerDetailPage() {
     }
   };
 
-  const cutoffs = ['june', 'july', 'august'] as const;
-  const monthLabels = ['April', 'May', 'June', 'July', 'August'];
+  const isManual = detail?.source === 'manual';
+  const cutoffs = isManual ? (['june', 'july'] as const) : (['june', 'july', 'august'] as const);
+  const recentMonths = (() => {
+    const now = new Date();
+    return Array.from({ length: 4 }, (_, idx) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (3 - idx), 1);
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    });
+  })();
+  const monthLabels = isManual ? recentMonths : ['April', 'May', 'June', 'July', 'August'];
 
   const augPrimary =
     detail?.scores.find((s) => s.cutoff_month === 'august' && s.model_name === detail.primary_model) ||
@@ -184,22 +192,29 @@ export function BorrowerDetailPage() {
               {/* Risk Trend */}
               <section className="bg-surface-container-lowest border border-outline rounded-md p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-headline text-headline-md">Default Risk Trend (June → August)</h2>
+                  <h2 className="font-headline text-headline-md">
+                    {isManual ? 'Default Risk Trend (Recent Cycles)' : 'Default Risk Trend (June → August)'}
+                  </h2>
                   <span className="text-body-sm text-on-surface-variant">
                     Early-warning probability by statement cycle
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className={`grid grid-cols-1 ${isManual ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-4`}>
                   {cutoffs.map((c) => {
                     const pScore = detail.scores.find(
                       (s) => s.cutoff_month === c && s.model_name === detail.primary_model
                     );
+                    const cycleLabel = isManual
+                      ? c === 'june'
+                        ? `${recentMonths[2]} Statement`
+                        : `${recentMonths[3]} Statement`
+                      : `${c} Statement`;
                     return (
                       <div key={c} className="p-4 rounded-sm bg-surface-container-low border border-outline flex flex-col gap-2">
                         <div className="flex items-center justify-between">
                           <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                            {c} Statement
+                            {cycleLabel}
                           </span>
                           {pScore?.change_flag && (
                             <span className="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container text-body-sm font-bold">
@@ -318,7 +333,9 @@ export function BorrowerDetailPage() {
                                 fontSize="12"
                                 fontWeight="700"
                               >
-                                {sn.month_name.slice(0, 3).replace(/^\w/, (c) => c.toUpperCase())}
+                                {isManual && idx < recentMonths.length
+                                  ? recentMonths[idx]
+                                  : sn.month_name.slice(0, 3).replace(/^\w/, (c) => c.toUpperCase())}
                               </text>
                               <text
                                 x={cx}

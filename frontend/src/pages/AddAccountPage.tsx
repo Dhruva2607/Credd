@@ -14,7 +14,17 @@ const DEFAULT_MONTHS: ManualMonthInput[] = [
   { bill_amt: 22000, pay_amt: 1000, pay_status: 1 },
   { bill_amt: 25000, pay_amt: 0, pay_status: 2 },
 ];
-const MONTH_NAMES = ['April', 'May', 'June', 'July'];
+function getRecentMonthLabels(count = 4): string[] {
+  const labels: string[] = [];
+  const now = new Date();
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    labels.push(d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+  }
+  return labels;
+}
+
+const MONTH_NAMES = getRecentMonthLabels(4);
 
 export function AddAccountPage() {
   const navigate = useNavigate();
@@ -101,16 +111,16 @@ export function AddAccountPage() {
             </div>
 
             <div className="flex flex-col gap-3">
-              <span className="font-label text-label-sm">4-Month Billing &amp; Payment History</span>
+              <span className="font-label text-label-sm">4-Month Billing &amp; Payment History (Most Recent 4 Cycles)</span>
               <div className="grid grid-cols-12 gap-3 text-body-sm font-bold text-on-surface-variant px-1">
-                <span className="col-span-2">Month</span>
+                <span className="col-span-3">Billing Month</span>
                 <span className="col-span-3">Statement Bill</span>
                 <span className="col-span-3">Payment Made</span>
-                <span className="col-span-4">Payment Standing</span>
+                <span className="col-span-3">Payment Standing</span>
               </div>
               {months.map((m, idx) => (
                 <div key={idx} className="grid grid-cols-12 gap-3 items-center">
-                  <span className="col-span-2 font-label text-label-sm">{MONTH_NAMES[idx]}</span>
+                  <span className="col-span-3 font-label text-label-sm">{MONTH_NAMES[idx]}</span>
                   <input
                     type="number"
                     value={m.bill_amt}
@@ -139,7 +149,7 @@ export function AddAccountPage() {
                       copy[idx] = { ...copy[idx], pay_status: Number(e.target.value) };
                       setMonths(copy);
                     }}
-                    className="col-span-4 px-3 py-2 rounded-sm border border-outline text-body-md bg-surface-container-lowest"
+                    className="col-span-3 px-3 py-2 rounded-sm border border-outline text-body-md bg-surface-container-lowest"
                   >
                     <option value={-2}>No Spend (-2)</option>
                     <option value={-1}>Paid in Full (-1)</option>
