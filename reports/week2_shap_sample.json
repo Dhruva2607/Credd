@@ -1,0 +1,102 @@
+[
+  [
+    {
+      "feature": "august_pay_status",
+      "value": 2.0,
+      "shap_value": 1.002717,
+      "sentence": "August repayment status is 2 (increased risk, SHAP +1.003)"
+    },
+    {
+      "feature": "april_pay_status",
+      "value": 2.0,
+      "shap_value": 0.385073,
+      "sentence": "April repayment status is 2 (increased risk, SHAP +0.385)"
+    },
+    {
+      "feature": "august_utilization_ratio",
+      "value": 0.014375,
+      "shap_value": -0.201892,
+      "sentence": "August utilization ratio is 0.01 (decreased risk, SHAP -0.202)"
+    }
+  ],
+  [
+    {
+      "feature": "august_pay_status",
+      "value": 0.0,
+      "shap_value": -0.316887,
+      "sentence": "August repayment status is 0 (decreased risk, SHAP -0.317)"
+    },
+    {
+      "feature": "august_utilization_ratio",
+      "value": 0.8362,
+      "shap_value": 0.144519,
+      "sentence": "August utilization ratio is 0.84 (increased risk, SHAP +0.145)"
+    },
+    {
+      "feature": "june_bill_change_pct",
+      "value": -0.01724,
+      "shap_value": 0.127461,
+      "sentence": "June bill change is -0.02x limit (increased risk, SHAP +0.127)"
+    }
+  ],
+  [
+    {
+      "feature": "august_utilization_ratio",
+      "value": 0.008304,
+      "shap_value": -0.24262,
+      "sentence": "August utilization ratio is 0.01 (decreased risk, SHAP -0.243)"
+    },
+    {
+      "feature": "april_pay_to_limit_ratio",
+      "value": 0.103164,
+      "shap_value": -0.225784,
+      "sentence": "April pay-to-limit ratio is 0.10 (decreased risk, SHAP -0.226)"
+    },
+    {
+      "feature": "august_pay_to_bill_ratio",
+      "value": 1.004621,
+      "shap_value": -0.222446,
+      "sentence": "August pay-to-bill ratio is 1.00 (decreased risk, SHAP -0.222)"
+    }
+  ],
+  [
+    {
+      "feature": "august_pay_status",
+      "value": 0.0,
+      "shap_value": -0.401076,
+      "sentence": "August repayment status is 0 (decreased risk, SHAP -0.401)"
+    },
+    {
+      "feature": "august_utilization_ratio",
+      "value": 0.233287,
+      "shap_value": -0.242219,
+      "sentence": "August utilization ratio is 0.23 (decreased risk, SHAP -0.242)"
+    },
+    {
+      "feature": "july_bill_change_pct",
+      "value": 0.032773,
+      "shap_value": -0.158033,
+      "sentence": "July bill change is +0.03x limit (decreased risk, SHAP -0.158)"
+    }
+  ],
+  [
+    {
+      "feature": "april_pay_status",
+      "value": 2.0,
+      "shap_value": 0.296825,
+      "sentence": "April repayment status is 2 (increased risk, SHAP +0.297)"
+    },
+    {
+      "feature": "may_pay_status",
+      "value": 2.0,
+      "shap_value": 0.223818,
+      "sentence": "May repayment status is 2 (increased risk, SHAP +0.224)"
+    },
+    {
+      "feature": "august_pay_status",
+      "value": -2.0,
+      "shap_value": -0.203069,
+      "sentence": "August repayment status is -2 (decreased risk, SHAP -0.203)"
+    }
+  ]
+]

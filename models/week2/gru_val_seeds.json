@@ -1,0 +1,187 @@
+{
+  "best_seed": 44,
+  "best_headline_val_prauc": 0.486202,
+  "seeds": [
+    {
+      "seed": 42,
+      "epochs_trained": 23,
+      "headline_val_prauc": 0.482397,
+      "per_cutoff": {
+        "june": {
+          "all_val": {
+            "pr_auc": 0.444437,
+            "recall_at_10pct": 0.261307,
+            "brier_score": 0.215035
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.255829,
+            "recall_at_10pct": 0.177196,
+            "brier_score": 0.200272
+          }
+        },
+        "july": {
+          "all_val": {
+            "pr_auc": 0.468829,
+            "recall_at_10pct": 0.268342,
+            "brier_score": 0.207081
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.256096,
+            "recall_at_10pct": 0.191901,
+            "brier_score": 0.185245
+          }
+        },
+        "august": {
+          "all_val": {
+            "pr_auc": 0.495964,
+            "recall_at_10pct": 0.281407,
+            "brier_score": 0.197937
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.254769,
+            "recall_at_10pct": 0.205589,
+            "brier_score": 0.171718
+          }
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "epochs_trained": 30,
+      "headline_val_prauc": 0.485602,
+      "per_cutoff": {
+        "june": {
+          "all_val": {
+            "pr_auc": 0.448015,
+            "recall_at_10pct": 0.263317,
+            "brier_score": 0.215343
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.254039,
+            "recall_at_10pct": 0.175655,
+            "brier_score": 0.202263
+          }
+        },
+        "july": {
+          "all_val": {
+            "pr_auc": 0.47221,
+            "recall_at_10pct": 0.269347,
+            "brier_score": 0.206786
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.253479,
+            "recall_at_10pct": 0.18838,
+            "brier_score": 0.187756
+          }
+        },
+        "august": {
+          "all_val": {
+            "pr_auc": 0.498993,
+            "recall_at_10pct": 0.281407,
+            "brier_score": 0.198074
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.254403,
+            "recall_at_10pct": 0.211577,
+            "brier_score": 0.175012
+          }
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "epochs_trained": 22,
+      "headline_val_prauc": 0.486202,
+      "per_cutoff": {
+        "june": {
+          "all_val": {
+            "pr_auc": 0.449111,
+            "recall_at_10pct": 0.263317,
+            "brier_score": 0.220881
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.259184,
+            "recall_at_10pct": 0.174114,
+            "brier_score": 0.209926
+          }
+        },
+        "july": {
+          "all_val": {
+            "pr_auc": 0.472106,
+            "recall_at_10pct": 0.271357,
+            "brier_score": 0.211662
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.261139,
+            "recall_at_10pct": 0.195423,
+            "brier_score": 0.194889
+          }
+        },
+        "august": {
+          "all_val": {
+            "pr_auc": 0.500298,
+            "recall_at_10pct": 0.280402,
+            "brier_score": 0.201003
+          },
+          "not_yet_late_val": {
+            "pr_auc": 0.26382,
+            "recall_at_10pct": 0.207585,
+            "brier_score": 0.180039
+          }
+        }
+      }
+    }
+  ],
+  "spread": {
+    "june": {
+      "pr_auc_mean": 0.447188,
+      "pr_auc_std": 0.001996,
+      "recall_at_10pct_mean": 0.262647,
+      "recall_at_10pct_std": 0.000948
+    },
+    "july": {
+      "pr_auc_mean": 0.471048,
+      "pr_auc_std": 0.00157,
+      "recall_at_10pct_mean": 0.269682,
+      "recall_at_10pct_std": 0.001253
+    },
+    "august": {
+      "pr_auc_mean": 0.498418,
+      "pr_auc_std": 0.001815,
+      "recall_at_10pct_mean": 0.281072,
+      "recall_at_10pct_std": 0.000474
+    }
+  },
+  "attention_summary": {
+    "june": {
+      "mean_weights": [
+        0.128058,
+        0.283554,
+        0.588387,
+        0.0,
+        0.0
+      ],
+      "max_padded_weight": 0.0
+    },
+    "july": {
+      "mean_weights": [
+        0.070688,
+        0.150109,
+        0.290076,
+        0.489126,
+        0.0
+      ],
+      "max_padded_weight": 0.0
+    },
+    "august": {
+      "mean_weights": [
+        0.044147,
+        0.095559,
+        0.17952,
+        0.280291,
+        0.400483
+      ],
+      "max_padded_weight": 0.0
+    }
+  }
+}

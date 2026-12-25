@@ -69,3 +69,36 @@
 
 ### Open Questions
 - Ready for Week 2 (GRU with temporal attention, calibration, SHAP, change rule, and final test evaluation).
+
+
+## Week 2: GRU, Explanations, Calibration, and Final Test Evaluation
+
+### Built
+- `ml/gru_model.py`: Built Keras 3 (TensorFlow backend) GRU with custom serializable `TemporalAttention` layer, masking padded timesteps in both GRU and attention softmax (`0.0` weight on padded steps), `AdamW`, `Dropout`, `EarlyStopping`, `ReduceLROnPlateau`, and `class_weight`. Fitted `StandardScaler` on training borrowers' real months only (`models/week2/scaler.pkl`). Trained across 3 seeds (`42`, `43`, `44`) and saved `models/week2/gru_attention.keras` (best seed `44`) and validation attention weights (`data/processed/val_gru_attention.npz`).
+- `ml/calibrator.py` & `ml/calibrate_and_select.py`: Fitted Platt calibrators (`models/week2/calibrators.pkl`) on validation data for Logistic Regression, XGBoost, and GRU at each cutoff. Selected primary model (`xgboost`, headline val PR-AUC `0.4932` vs GRU `0.4862`) and optional ensemble (`0.3 * GRU + 0.7 * XGBoost`, headline val PR-AUC `0.4975`), freezing all choices in `models/week2/frozen_config.json`.
+- `ml/explanations.py`: Implemented `explain_xgboost_shap` (`shap.TreeExplainer`) producing top-3 "model factors" sentences matching actual feature values, and `compute_change_flags` for sharp MoM `pay_to_bill_ratio` drops.
+- `ml/evaluate_test.py`: Executed the one-time final evaluation on the held-out test set (`n=4,500`, `996` defaults / `22.13%`), generating `reports/week2_test_comparison.md`, `reports/week2_test_comparison.json`, test calibration plots (`reports/figures/week2_test_calibration_*.png`), `data/processed/test_gru_attention.npz`, and demographic group error-rate checks (`reports/week2_group_error_rates.json`).
+- `tests/test_week2_models_and_explanations.py`: 4 tests verifying `.keras` load, real-month attention sum `1.0` & padded-month `0.0`, `test_gru_attention.npz` invariants, SHAP sentence value matching, and frozen comparison artifacts.
+
+### Commands
+```powershell
+.\.venv\Scripts\python.exe -m ml.gru_model
+.\.venv\Scripts\python.exe -m ml.calibrate_and_select
+.\.venv\Scripts\python.exe -m ml.evaluate_test
+.\.venv\Scripts\pytest.exe -v
+```
+
+### Results
+- **GRU 3-Seed Validation Spread:** June `0.4472 +/- 0.0020`, July `0.4710 +/- 0.0016`, August `0.4984 +/- 0.0018` PR-AUC.
+- **One-Time Test Set Comparison (PR-AUC / Recall@10% / Brier):**
+  - **June:** LogReg `0.3911 / 0.2319 / 0.1597`, XGBoost `0.4198 / 0.2390 / 0.1559`, GRU `0.4152 / 0.2450 / 0.1561`, Ensemble `0.4220 / 0.2400 / 0.1553`
+  - **July (headline):** LogReg `0.4155 / 0.2460 / 0.1569`, XGBoost `0.4338 / 0.2500 / 0.1536`, GRU `0.4342 / 0.2570 / 0.1530`, Ensemble `0.4393 / 0.2490 / 0.1528`
+  - **August (headline):** LogReg `0.4389 / 0.2641 / 0.1532`, XGBoost `0.4715 / 0.2751 / 0.1470`, GRU `0.4639 / 0.2631 / 0.1486`, Ensemble `0.4783 / 0.2721 / 0.1466`
+- **Pytest:** `13 passed in 18.98s`
+
+### Problems & Resolutions
+- `keras==3.16.0` raised `ValueError: NoneType copy mode not allowed` with `numpy==1.26.4` in `Variable.__array__`; upgraded `numpy` to `2.0.2` in `.venv` and `requirements.txt`.
+- `PlattCalibrator` initially pickled under `__main__`; moved to `ml/calibrator.py` for clean cross-module loading.
+
+### Open Questions
+- Ready for Week 3 (PostgreSQL schema, idempotent seed script, FastAPI endpoints, and backend API tests; React frontend will wait for user's design template).

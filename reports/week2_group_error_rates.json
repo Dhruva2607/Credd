@@ -1,0 +1,148 @@
+{
+  "primary_model": "xgboost",
+  "cutoff": "august",
+  "alert_rate_target": 0.1,
+  "sex": [
+    {
+      "group": "1",
+      "n": 1766,
+      "default_rate": 0.2537,
+      "alert_rate": 0.1076,
+      "fpr": 0.0569,
+      "fnr": 0.7433,
+      "brier": 0.1678
+    },
+    {
+      "group": "2",
+      "n": 2734,
+      "default_rate": 0.2004,
+      "alert_rate": 0.0951,
+      "fpr": 0.0462,
+      "fnr": 0.7099,
+      "brier": 0.1335
+    }
+  ],
+  "age_group": [
+    {
+      "group": "<30",
+      "n": 1414,
+      "default_rate": 0.2221,
+      "alert_rate": 0.1174,
+      "fpr": 0.0645,
+      "fnr": 0.6975,
+      "brier": 0.1457
+    },
+    {
+      "group": "30-44",
+      "n": 2275,
+      "default_rate": 0.2075,
+      "alert_rate": 0.0857,
+      "fpr": 0.0433,
+      "fnr": 0.7521,
+      "brier": 0.1421
+    },
+    {
+      "group": "45+",
+      "n": 811,
+      "default_rate": 0.2589,
+      "alert_rate": 0.1097,
+      "fpr": 0.0449,
+      "fnr": 0.7048,
+      "brier": 0.1628
+    }
+  ],
+  "education": [
+    {
+      "group": "1",
+      "n": 1580,
+      "default_rate": 0.2025,
+      "alert_rate": 0.069,
+      "fpr": 0.0302,
+      "fnr": 0.7781,
+      "brier": 0.1365
+    },
+    {
+      "group": "2",
+      "n": 2086,
+      "default_rate": 0.2287,
+      "alert_rate": 0.1179,
+      "fpr": 0.0622,
+      "fnr": 0.6939,
+      "brier": 0.1491
+    },
+    {
+      "group": "3",
+      "n": 766,
+      "default_rate": 0.2572,
+      "alert_rate": 0.124,
+      "fpr": 0.0668,
+      "fnr": 0.7107,
+      "brier": 0.1714
+    },
+    {
+      "group": "4",
+      "n": 20,
+      "default_rate": 0.05,
+      "alert_rate": 0.0,
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "brier": 0.0638
+    },
+    {
+      "group": "5",
+      "n": 40,
+      "default_rate": 0.025,
+      "alert_rate": 0.0,
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "brier": 0.0494
+    },
+    {
+      "group": "6",
+      "n": 8,
+      "default_rate": 0.0,
+      "alert_rate": 0.0,
+      "fpr": 0.0,
+      "fnr": 0.0,
+      "brier": 0.0207
+    }
+  ],
+  "marriage": [
+    {
+      "group": "0",
+      "n": 8,
+      "default_rate": 0.0,
+      "alert_rate": 0.25,
+      "fpr": 0.25,
+      "fnr": 0.0,
+      "brier": 0.1529
+    },
+    {
+      "group": "1",
+      "n": 2063,
+      "default_rate": 0.2414,
+      "alert_rate": 0.1037,
+      "fpr": 0.0473,
+      "fnr": 0.7189,
+      "brier": 0.155
+    },
+    {
+      "group": "2",
+      "n": 2383,
+      "default_rate": 0.2052,
+      "alert_rate": 0.0961,
+      "fpr": 0.0523,
+      "fnr": 0.7342,
+      "brier": 0.1406
+    },
+    {
+      "group": "3",
+      "n": 46,
+      "default_rate": 0.1957,
+      "alert_rate": 0.1087,
+      "fpr": 0.027,
+      "fnr": 0.5556,
+      "brier": 0.1199
+    }
+  ]
+}
