@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Data & large artifacts (keep split_ids.json & thresholds, ignore raw & large derived CSVs)
+data/raw/
+data/processed/features_*.csv
+*.xls
+*.xlsx
+*.zip
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
