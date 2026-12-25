@@ -10,6 +10,7 @@ export function Navbar() {
   const navLinks = [
     { to: '/watchlist', label: 'Watchlist' },
     { to: '/threshold', label: 'Alert Thresholds' },
+    { to: '/add-account', label: 'Add Account' },
   ];
 
   const handleLogout = () => {

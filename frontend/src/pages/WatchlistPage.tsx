@@ -1,21 +1,7 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  apiFetch,
-  type BorrowerDetailResponse,
-  type CreateBorrowerRequest,
-  type ManualMonthInput,
-  type WatchlistResponse,
-} from '../api';
+import { apiFetch, type WatchlistResponse } from '../api';
 import { Navbar } from '../components/Navbar';
-
-const DEFAULT_MONTHS: ManualMonthInput[] = [
-  { bill_amt: 15000, pay_amt: 5000, pay_status: 0 },
-  { bill_amt: 18000, pay_amt: 2000, pay_status: 0 },
-  { bill_amt: 22000, pay_amt: 1000, pay_status: 1 },
-  { bill_amt: 25000, pay_amt: 0, pay_status: 2 },
-];
-const MONTH_NAMES = ['April', 'May', 'June', 'July'];
 
 export function WatchlistPage() {
   const [cutoff, setCutoff] = useState<'june' | 'july' | 'august'>(() => {
@@ -35,19 +21,10 @@ export function WatchlistPage() {
   const [sortBy, setSortBy] = useState<'score' | 'borrower_id' | 'limit_bal_ntd'>('score');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
-  const [refreshTick, setRefreshTick] = useState(0);
 
   const [data, setData] = useState<WatchlistResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Add Account Modal state
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newCurrency, setNewCurrency] = useState<'TWD' | 'USD' | 'INR' | 'EUR' | 'GBP'>('TWD');
-  const [newLimit, setNewLimit] = useState(50000);
-  const [newMonths, setNewMonths] = useState<ManualMonthInput[]>(DEFAULT_MONTHS);
-  const [addError, setAddError] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,7 +58,7 @@ export function WatchlistPage() {
     return () => {
       cancelled = true;
     };
-  }, [cutoff, watchedOnly, search, caseStatus, notYetLate, changeFlag, sortBy, sortDir, page, appliedThreshold, refreshTick]);
+  }, [cutoff, watchedOnly, search, caseStatus, notYetLate, changeFlag, sortBy, sortDir, page, appliedThreshold]);
 
   const handleToggleWatch = async (borrowerId: number) => {
     try {
@@ -103,35 +80,6 @@ export function WatchlistPage() {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update watch status');
-    }
-  };
-
-  const handleCreateAccount = async (e: FormEvent) => {
-    e.preventDefault();
-    setAddError(null);
-    if (newLimit <= 0) {
-      setAddError('Credit limit must be greater than 0.');
-      return;
-    }
-    setAdding(true);
-    try {
-      const payload: CreateBorrowerRequest = {
-        currency: newCurrency,
-        limit_bal: newLimit,
-        months: newMonths,
-      };
-      await apiFetch<BorrowerDetailResponse>('/api/borrowers', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      setShowAddModal(false);
-      setWatchedOnly(true);
-      setPage(1);
-      setRefreshTick((t) => t + 1);
-    } catch (err) {
-      setAddError(err instanceof Error ? err.message : 'Failed to create account');
-    } finally {
-      setAdding(false);
     }
   };
 
@@ -207,17 +155,6 @@ export function WatchlistPage() {
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setAddError(null);
-                setShowAddModal(true);
-              }}
-              className="px-3.5 py-2 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-on-surface-variant transition-colors"
-            >
-              + Add Account
-            </button>
           </div>
         </div>
 
@@ -471,137 +408,6 @@ export function WatchlistPage() {
           )}
         </section>
       </main>
-
-      {/* + Add Account Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-primary/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-surface-container-lowest border border-outline rounded-md p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-outline pb-3">
-              <div>
-                <h2 className="font-headline text-headline-md">Add Account &amp; Keep on Watch</h2>
-                <p className="text-body-sm text-on-surface-variant">
-                  Enter 4 months of statement history to calculate default risk and pin to your watchlist.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="px-2.5 py-1 rounded-sm border border-outline text-body-sm hover:bg-surface-container-low"
-              >
-                ✕
-              </button>
-            </div>
-
-            {addError && (
-              <div className="p-3 rounded-sm bg-secondary-container border border-secondary text-on-secondary-container text-body-sm">
-                {addError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateAccount} className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm">Currency</span>
-                  <select
-                    value={newCurrency}
-                    onChange={(e) => setNewCurrency(e.target.value as 'TWD' | 'USD' | 'INR' | 'EUR' | 'GBP')}
-                    className="px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest text-body-md"
-                  >
-                    <option value="TWD">TWD (NT$)</option>
-                    <option value="USD">USD ($)</option>
-                    <option value="INR">INR (₹)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="GBP">GBP (£)</option>
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm">Credit Limit ({newCurrency})</span>
-                  <input
-                    type="number"
-                    min={1}
-                    step={100}
-                    value={newLimit}
-                    onChange={(e) => setNewLimit(Number(e.target.value))}
-                    required
-                    className="px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"
-                  />
-                </label>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-label-sm">4-Month Billing &amp; Payment History</span>
-                <div className="grid grid-cols-12 gap-2 text-body-sm font-bold text-on-surface-variant px-1">
-                  <span className="col-span-2">Month</span>
-                  <span className="col-span-3">Statement Bill</span>
-                  <span className="col-span-3">Payment Made</span>
-                  <span className="col-span-4">Payment Standing</span>
-                </div>
-                {newMonths.map((m, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                    <span className="col-span-2 font-label text-label-sm">{MONTH_NAMES[idx]}</span>
-                    <input
-                      type="number"
-                      value={m.bill_amt}
-                      onChange={(e) => {
-                        const copy = [...newMonths];
-                        copy[idx] = { ...copy[idx], bill_amt: Number(e.target.value) };
-                        setNewMonths(copy);
-                      }}
-                      className="col-span-3 px-2.5 py-1.5 rounded-sm border border-outline font-mono text-body-sm"
-                    />
-                    <input
-                      type="number"
-                      min={0}
-                      value={m.pay_amt}
-                      onChange={(e) => {
-                        const copy = [...newMonths];
-                        copy[idx] = { ...copy[idx], pay_amt: Math.max(0, Number(e.target.value)) };
-                        setNewMonths(copy);
-                      }}
-                      className="col-span-3 px-2.5 py-1.5 rounded-sm border border-outline font-mono text-body-sm"
-                    />
-                    <select
-                      value={m.pay_status}
-                      onChange={(e) => {
-                        const copy = [...newMonths];
-                        copy[idx] = { ...copy[idx], pay_status: Number(e.target.value) };
-                        setNewMonths(copy);
-                      }}
-                      className="col-span-4 px-2 py-1.5 rounded-sm border border-outline text-body-sm bg-surface-container-lowest"
-                    >
-                      <option value={-2}>No Spend (-2)</option>
-                      <option value={-1}>Paid in Full (-1)</option>
-                      <option value={0}>Min Paid (0)</option>
-                      <option value={1}>1 Month Past Due (1)</option>
-                      <option value={2}>2 Months Past Due (2)</option>
-                      <option value={3}>3 Months Past Due (3)</option>
-                      <option value={4}>4+ Months Past Due (4)</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-outline">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-sm border border-outline font-label text-label-sm hover:bg-surface-container-low"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={adding}
-                  className="px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-on-surface-variant disabled:opacity-50"
-                >
-                  {adding ? 'Scoring & Saving...' : 'Score & Keep on Watch'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

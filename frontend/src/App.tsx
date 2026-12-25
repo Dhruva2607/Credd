@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getToken } from './api';
+import { AddAccountPage } from './pages/AddAccountPage';
 import { BorrowerDetailPage } from './pages/BorrowerDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { ThresholdPage } from './pages/ThresholdPage';
@@ -39,6 +40,14 @@ export default function App() {
           element={
             <RequireAuth>
               <ThresholdPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/add-account"
+          element={
+            <RequireAuth>
+              <AddAccountPage />
             </RequireAuth>
           }
         />
