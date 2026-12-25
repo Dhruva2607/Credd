@@ -111,14 +111,14 @@ def _guardrail_refusal(message: str, borrower_id: int) -> str | None:
     # 5. Missing fields not in dataset
     missing_fields = [
         "income", "salary", "employer", "job", "occupation", "address", "phone",
-        "email address", "ssn", "fico", "credit bureau", "occupation",
+        "email address", "email id", "contact number", "mobile", "ssn", "fico", "credit bureau",
     ]
     for mf in missing_fields:
         if mf in q and "draft" not in q:
             return (
-                f"That information ({mf}) is not present in Borrower #{borrower_id}'s dataset record. "
-                "Available data includes NT$ credit limit, monthly bill/payment amounts, repayment status, "
-                "calibrated scores, model factors, attention weights, and case status."
+                f"Contact or external details ({mf}) are not available in Account #{borrower_id}'s record. "
+                "Available information includes credit limit (NT$), monthly statement balances and payments, "
+                "payment standing, risk trend, key risk drivers, and case status."
             )
 
     # 6. Clearly unrelated off-topic requests
