@@ -10,7 +10,6 @@ export function Navbar() {
   const navLinks = [
     { to: '/watchlist', label: 'Watchlist' },
     { to: '/threshold', label: 'Alert Thresholds' },
-    { to: '/models', label: 'Model Comparison' },
   ];
 
   const handleLogout = () => {
@@ -20,7 +19,7 @@ export function Navbar() {
 
   return (
     <header className="bg-surface-container-lowest border-b border-outline sticky top-0 z-30">
-      <div className="max-w-[1320px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
         <div className="flex items-center gap-8">
           <Link
             to="/watchlist"
@@ -66,7 +65,7 @@ export function Navbar() {
             <div className="flex flex-col">
               <span className="font-label text-label-sm text-on-surface leading-tight">{email}</span>
               <span className="font-body text-body-sm text-on-surface-variant leading-tight">
-                Risk Analyst
+                Credit Risk Analyst
               </span>
             </div>
           </div>

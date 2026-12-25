@@ -32,12 +32,12 @@ export function ThresholdPage() {
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <Navbar />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-6 py-8 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="font-headline text-headline-lg">Threshold Simulator (Validation Set)</h1>
+            <h1 className="font-headline text-headline-lg">Alert Threshold Planner</h1>
             <p className="font-body text-body-md text-on-surface-variant">
-              Simulate alert thresholds on validation borrowers only (n = 4,500).
+              Adjust the risk cutoff to balance early default outreach coverage against team workload and cost.
             </p>
           </div>
           <div className="inline-flex bg-surface-container-lowest border border-outline rounded-sm p-1">
@@ -50,20 +50,20 @@ export function ThresholdPage() {
                   cutoff === c ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
               >
-                {c}
+                {c} Statement
               </button>
             ))}
           </div>
         </div>
 
         <div className="px-4 py-3 rounded-sm bg-warning-container border border-warning/40 text-on-warning-container text-body-md">
-          <strong>Note:</strong> Uses validation data also used for calibration; numbers may be slightly optimistic.
+          <strong>Planning Note:</strong> Estimates are based on historical review accounts and may be slightly optimistic in live collections.
         </div>
 
         <section className="bg-surface-container-lowest border border-outline rounded-md p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <label className="flex flex-col gap-2">
             <div className="flex justify-between">
-              <span className="font-label text-label-sm">Alert Threshold</span>
+              <span className="font-label text-label-sm">Risk Alert Threshold</span>
               <span className="font-mono text-mono-md font-bold">{(threshold * 100).toFixed(0)}%</span>
             </div>
             <input
@@ -78,7 +78,7 @@ export function ThresholdPage() {
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="font-label text-label-sm">Assumed Outreach Cost per Flagged Account (NT$)</span>
+            <span className="font-label text-label-sm">Estimated Outreach Cost per Account (NT$)</span>
             <input
               type="number"
               min={0}
@@ -99,42 +99,42 @@ export function ThresholdPage() {
         {data && (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-surface-container-lowest border border-outline rounded-md p-5">
-              <div className="font-label text-label-sm text-on-surface-variant">Defaulters Caught (TP)</div>
+              <div className="font-label text-label-sm text-on-surface-variant">At-Risk Accounts Reached</div>
               <div className="font-display text-display-lg text-success mt-2 tabular-nums">
                 {data.defaulters_caught.toLocaleString()}
               </div>
               <div className="text-body-sm text-on-surface-variant mt-1">
-                Recall: {(data.recall * 100).toFixed(1)}%
+                Default catch rate: {(data.recall * 100).toFixed(1)}%
               </div>
             </div>
 
             <div className="bg-surface-container-lowest border border-outline rounded-md p-5">
-              <div className="font-label text-label-sm text-on-surface-variant">Good Borrowers Flagged (FP)</div>
+              <div className="font-label text-label-sm text-on-surface-variant">Good Accounts Flagged</div>
               <div className="font-display text-display-lg text-secondary mt-2 tabular-nums">
                 {data.good_borrowers_flagged.toLocaleString()}
               </div>
               <div className="text-body-sm text-on-surface-variant mt-1">
-                Precision: {(data.precision * 100).toFixed(1)}%
+                Alert accuracy: {(data.precision * 100).toFixed(1)}%
               </div>
             </div>
 
             <div className="bg-surface-container-lowest border border-outline rounded-md p-5">
-              <div className="font-label text-label-sm text-on-surface-variant">Total Flagged</div>
+              <div className="font-label text-label-sm text-on-surface-variant">Total Accounts Flagged</div>
               <div className="font-display text-display-lg text-on-surface mt-2 tabular-nums">
                 {data.flagged_count.toLocaleString()}
               </div>
               <div className="text-body-sm text-on-surface-variant mt-1">
-                Out of {data.total_val_borrowers.toLocaleString()} ({data.model_name} {data.model_version})
+                Out of {data.total_val_borrowers.toLocaleString()} accounts
               </div>
             </div>
 
             <div className="bg-surface-container-lowest border border-outline rounded-md p-5">
-              <div className="font-label text-label-sm text-on-surface-variant">Total Outreach Cost</div>
+              <div className="font-label text-label-sm text-on-surface-variant">Estimated Outreach Budget</div>
               <div className="font-display text-display-lg text-on-surface mt-2 tabular-nums">
                 NT$ {data.total_outreach_cost_ntd.toLocaleString()}
               </div>
               <div className="text-body-sm text-on-surface-variant mt-1">
-                Missed defaulters: {data.missed_defaulters.toLocaleString()}
+                Unflagged defaults: {data.missed_defaulters.toLocaleString()}
               </div>
             </div>
           </section>

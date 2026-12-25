@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getToken } from './api';
 import { BorrowerDetailPage } from './pages/BorrowerDetailPage';
 import { LoginPage } from './pages/LoginPage';
-import { ModelsPage } from './pages/ModelsPage';
 import { ThresholdPage } from './pages/ThresholdPage';
 import { WatchlistPage } from './pages/WatchlistPage';
 
@@ -40,14 +39,6 @@ export default function App() {
           element={
             <RequireAuth>
               <ThresholdPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/models"
-          element={
-            <RequireAuth>
-              <ModelsPage />
             </RequireAuth>
           }
         />

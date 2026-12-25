@@ -80,7 +80,7 @@ export function LoginPage() {
           <div className="border-t border-outline pt-6 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <span className="font-label text-label-sm text-on-surface-variant">Daily Review</span>
-              <span className="font-title text-title-sm text-on-surface">Test-Split Watchlist</span>
+              <span className="font-title text-title-sm text-on-surface">Priority Accounts</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="font-label text-label-sm text-on-surface-variant">Customer Outreach</span>

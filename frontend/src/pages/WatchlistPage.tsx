@@ -38,7 +38,7 @@ export function WatchlistPage() {
         const res = await apiFetch<WatchlistResponse>(`/api/watchlist?${params.toString()}`);
         if (!cancelled) setData(res);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load watchlist');
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Unable to load watchlist');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -59,12 +59,12 @@ export function WatchlistPage() {
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <Navbar />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-6 py-8 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="font-headline text-headline-lg text-on-surface">Risk Watchlist</h1>
             <p className="font-body text-body-md text-on-surface-variant">
-              Test-split borrowers only. Review calibrated scores, change flags, and case workflow.
+              Review high-risk cardholder accounts, track repayment health, and manage early outreach.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export function WatchlistPage() {
                     : 'bg-transparent text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                {c} Cutoff
+                {c} Statement
               </button>
             ))}
           </div>
@@ -102,7 +102,7 @@ export function WatchlistPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Search borrower ID..."
+            placeholder="Search account ID..."
             className="px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md focus:border-outline-strong"
           />
 
@@ -128,9 +128,9 @@ export function WatchlistPage() {
             }}
             className="px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md"
           >
-            <option value="">All Delinquency States</option>
-            <option value="true">Not Yet Late Only</option>
-            <option value="false">Already Late</option>
+            <option value="">All Payment Standing</option>
+            <option value="true">Current (No Past Due)</option>
+            <option value="false">Prior Delinquency</option>
           </select>
 
           <select
@@ -141,9 +141,9 @@ export function WatchlistPage() {
             }}
             className="px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md"
           >
-            <option value="">All Change Flags</option>
-            <option value="true">Sharp Repay Drop Flagged</option>
-            <option value="false">No Drop Flag</option>
+            <option value="">All Repayment Signals</option>
+            <option value="true">Sudden Repayment Drop</option>
+            <option value="false">Steady Repayment</option>
           </select>
 
           <div className="flex gap-2">
@@ -152,9 +152,9 @@ export function WatchlistPage() {
               onChange={(e) => setSortBy(e.target.value as 'score' | 'borrower_id' | 'limit_bal_ntd')}
               className="flex-1 px-3 py-2 rounded-sm bg-surface-container-lowest border border-outline text-body-md"
             >
-              <option value="score">Sort: Risk Score</option>
+              <option value="score">Sort: Default Risk</option>
               <option value="limit_bal_ntd">Sort: Credit Limit</option>
-              <option value="borrower_id">Sort: Borrower ID</option>
+              <option value="borrower_id">Sort: Account ID</option>
             </select>
             <button
               type="button"
@@ -162,7 +162,7 @@ export function WatchlistPage() {
               className="px-3 py-2 rounded-sm border border-outline bg-surface-container-low font-mono text-mono-md"
               title="Toggle sort direction"
             >
-              {sortDir.toUpperCase()}
+              {sortDir === 'desc' ? 'High→Low' : 'Low→High'}
             </button>
           </div>
         </section>
@@ -177,24 +177,22 @@ export function WatchlistPage() {
         <section className="bg-surface-container-lowest border border-outline rounded-md overflow-hidden">
           <div className="px-5 py-3.5 border-b border-outline flex items-center justify-between">
             <span className="font-title text-title-sm text-on-surface">
-              {data ? `${data.total.toLocaleString()} Test Borrowers` : 'Loading...'}
+              {data ? `${data.total.toLocaleString()} Monitored Accounts` : 'Loading...'}
             </span>
-            {data?.items[0] && (
-              <span className="font-mono text-mono-md text-on-surface-variant">
-                Model: {data.items[0].model_name} ({data.items[0].model_version}) · {cutoff}
-              </span>
-            )}
+            <span className="text-body-sm text-on-surface-variant capitalize">
+              {cutoff} Statement Cycle
+            </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-container-low border-b border-outline font-label text-label-sm text-on-surface-variant">
-                  <th className="px-5 py-3">Borrower ID</th>
+                  <th className="px-5 py-3">Account ID</th>
                   <th className="px-5 py-3">Credit Limit</th>
-                  <th className="px-5 py-3">Default Risk</th>
-                  <th className="px-5 py-3">Delinquency</th>
-                  <th className="px-5 py-3">Change Flag</th>
+                  <th className="px-5 py-3">Estimated Default Risk</th>
+                  <th className="px-5 py-3">Payment Standing</th>
+                  <th className="px-5 py-3">Repayment Signal</th>
                   <th className="px-5 py-3">Case Status</th>
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
@@ -203,14 +201,14 @@ export function WatchlistPage() {
                 {loading && (
                   <tr>
                     <td colSpan={7} className="px-5 py-8 text-center text-on-surface-variant">
-                      Loading watchlist...
+                      Loading accounts...
                     </td>
                   </tr>
                 )}
                 {!loading && data?.items.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-5 py-8 text-center text-on-surface-variant">
-                      No matching test borrowers found.
+                      No matching accounts found.
                     </td>
                   </tr>
                 )}
@@ -224,18 +222,13 @@ export function WatchlistPage() {
                         {row.currency} {row.limit_bal_ntd.toLocaleString()}
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`font-mono text-mono-md font-bold tabular-nums ${
-                              row.score >= 0.5 ? 'text-secondary' : 'text-on-surface'
-                            }`}
-                          >
-                            {(row.score * 100).toFixed(1)}%
-                          </span>
-                          <span className="text-body-sm text-on-surface-variant">
-                            ({row.model_name} {row.model_version})
-                          </span>
-                        </div>
+                        <span
+                          className={`font-mono text-mono-md font-bold tabular-nums ${
+                            row.score >= 0.5 ? 'text-secondary' : 'text-on-surface'
+                          }`}
+                        >
+                          {(row.score * 100).toFixed(1)}%
+                        </span>
                       </td>
                       <td className="px-5 py-3.5">
                         <span
@@ -245,16 +238,16 @@ export function WatchlistPage() {
                               : 'bg-secondary-container text-on-secondary-container border-secondary/30'
                           }`}
                         >
-                          {row.not_yet_late ? 'Not Yet Late' : 'Prior Delay'}
+                          {row.not_yet_late ? 'Current' : 'Past Due History'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
                         {row.change_flag ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container text-body-sm font-bold">
-                            Sharp Drop
+                            Sudden Drop
                           </span>
                         ) : (
-                          <span className="text-on-surface-variant text-body-sm">—</span>
+                          <span className="text-on-surface-variant text-body-sm">Steady</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5">
@@ -271,7 +264,7 @@ export function WatchlistPage() {
                           to={`/borrowers/${row.borrower_id}`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-outline-strong bg-surface-container-lowest hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors"
                         >
-                          Inspect
+                          Review Account
                         </Link>
                       </td>
                     </tr>
