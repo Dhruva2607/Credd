@@ -1,13 +1,28 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiFetch, type ThresholdSimulatorResponse } from '../api';
 import { Navbar } from '../components/Navbar';
 
 export function ThresholdPage() {
-  const [cutoff, setCutoff] = useState<'june' | 'july' | 'august'>('august');
-  const [threshold, setThreshold] = useState(0.35);
+  const [cutoff, setCutoff] = useState<'june' | 'july' | 'august'>(() => {
+    const saved = localStorage.getItem('cp_alert_cutoff');
+    return saved === 'june' || saved === 'july' || saved === 'august' ? saved : 'august';
+  });
+  const [threshold, setThreshold] = useState<number>(() => {
+    const saved = localStorage.getItem('cp_alert_threshold');
+    const parsed = saved ? parseFloat(saved) : NaN;
+    return Number.isFinite(parsed) && parsed >= 0.1 && parsed <= 0.9 ? parsed : 0.35;
+  });
   const [costNtd, setCostNtd] = useState(500);
+  const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
   const [data, setData] = useState<ThresholdSimulatorResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const handleApplyToWatchlist = () => {
+    localStorage.setItem('cp_alert_threshold', String(threshold));
+    localStorage.setItem('cp_alert_cutoff', cutoff);
+    setAppliedMsg(`Applied ${(threshold * 100).toFixed(0)}% (${cutoff} statement) to Watchlist.`);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -88,14 +103,31 @@ export function ThresholdPage() {
 
           <label className="flex flex-col gap-2">
             <span className="font-label text-label-sm">Estimated Outreach Cost per Account (NT$)</span>
-            <input
-              type="number"
-              min={0}
-              step={50}
-              value={costNtd}
-              onChange={(e) => setCostNtd(Math.max(0, Number(e.target.value)))}
-              className="px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="number"
+                min={0}
+                step={50}
+                value={costNtd}
+                onChange={(e) => setCostNtd(Math.max(0, Number(e.target.value)))}
+                className="flex-1 min-w-[140px] px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"
+              />
+              <button
+                type="button"
+                onClick={handleApplyToWatchlist}
+                className="px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-on-surface-variant transition-colors"
+              >
+                Apply to Watchlist
+              </button>
+            </div>
+            {appliedMsg && (
+              <div className="flex items-center gap-3 text-body-sm text-success font-bold">
+                <span>{appliedMsg}</span>
+                <Link to="/watchlist" className="underline text-tertiary">
+                  Open Watchlist →
+                </Link>
+              </div>
+            )}
           </label>
         </section>
 

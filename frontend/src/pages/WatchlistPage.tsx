@@ -4,7 +4,15 @@ import { apiFetch, type WatchlistResponse } from '../api';
 import { Navbar } from '../components/Navbar';
 
 export function WatchlistPage() {
-  const [cutoff, setCutoff] = useState<'june' | 'july' | 'august'>('august');
+  const [cutoff, setCutoff] = useState<'june' | 'july' | 'august'>(() => {
+    const saved = localStorage.getItem('cp_alert_cutoff');
+    return saved === 'june' || saved === 'july' || saved === 'august' ? saved : 'august';
+  });
+  const [appliedThreshold, setAppliedThreshold] = useState<number | null>(() => {
+    const saved = localStorage.getItem('cp_alert_threshold');
+    const parsed = saved ? parseFloat(saved) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 && parsed < 1 ? parsed : null;
+  });
   const [search, setSearch] = useState('');
   const [caseStatus, setCaseStatus] = useState<string>('');
   const [notYetLate, setNotYetLate] = useState<string>('');
@@ -34,6 +42,7 @@ export function WatchlistPage() {
         if (caseStatus) params.set('case_status', caseStatus);
         if (notYetLate !== '') params.set('not_yet_late', notYetLate);
         if (changeFlag !== '') params.set('change_flag', changeFlag);
+        if (appliedThreshold !== null) params.set('min_score', String(appliedThreshold));
 
         const res = await apiFetch<WatchlistResponse>(`/api/watchlist?${params.toString()}`);
         if (!cancelled) setData(res);
@@ -47,7 +56,7 @@ export function WatchlistPage() {
     return () => {
       cancelled = true;
     };
-  }, [cutoff, search, caseStatus, notYetLate, changeFlag, sortBy, sortDir, page]);
+  }, [cutoff, search, caseStatus, notYetLate, changeFlag, sortBy, sortDir, page, appliedThreshold]);
 
   const statusBadge = (status: string) => {
     if (status === 'closed') return 'bg-success-container text-on-success-container border-success/30';
@@ -175,10 +184,29 @@ export function WatchlistPage() {
 
         {/* Watchlist Table */}
         <section className="bg-surface-container-lowest border border-outline rounded-md overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-outline flex items-center justify-between">
-            <span className="font-title text-title-sm text-on-surface">
-              {data ? `${data.total.toLocaleString()} Monitored Accounts` : 'Loading...'}
-            </span>
+          <div className="px-5 py-3.5 border-b border-outline flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="font-title text-title-sm text-on-surface">
+                {data ? `${data.total.toLocaleString()} Monitored Accounts` : 'Loading...'}
+              </span>
+              {appliedThreshold !== null && (
+                <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-sm bg-secondary-container border border-secondary/30 text-on-secondary-container text-body-sm font-bold">
+                  <span>Alert Threshold: ≥ {(appliedThreshold * 100).toFixed(0)}%</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem('cp_alert_threshold');
+                      localStorage.removeItem('cp_alert_cutoff');
+                      setAppliedThreshold(null);
+                      setPage(1);
+                    }}
+                    className="underline hover:text-secondary"
+                  >
+                    Clear
+                  </button>
+                </span>
+              )}
+            </div>
             <span className="text-body-sm text-on-surface-variant capitalize">
               {cutoff} Statement Cycle
             </span>
@@ -224,7 +252,7 @@ export function WatchlistPage() {
                       <td className="px-5 py-3.5">
                         <span
                           className={`font-mono text-mono-md font-bold tabular-nums ${
-                            row.score >= 0.5 ? 'text-secondary' : 'text-on-surface'
+                            row.score >= (appliedThreshold ?? 0.5) ? 'text-secondary' : 'text-on-surface'
                           }`}
                         >
                           {(row.score * 100).toFixed(1)}%
