@@ -17,6 +17,7 @@ from backend.auth import (
     hash_password,
     verify_password,
 )
+from backend.copilot import check_chat_rate_limit, generate_copilot_reply
 from backend.database import Base, engine, get_db
 from backend.model_loader import get_model_registry
 from backend.models import Borrower, Case, ModelScore, MonthlySnapshot, User
@@ -25,6 +26,8 @@ from backend.schemas import (
     BorrowerDetailResponse,
     CaseOut,
     CaseUpdateRequest,
+    ChatRequest,
+    ChatResponse,
     ScoreDetailOut,
     SnapshotOut,
     ThresholdSimulatorResponse,
@@ -364,3 +367,16 @@ def simulate_threshold(
 def get_model_comparison(current_user: User = Depends(get_current_user)):
     registry = get_model_registry()
     return registry.test_comparison
+
+
+@app.post("/api/borrowers/{borrower_id}/chat", response_model=ChatResponse)
+def chat_with_copilot(
+    borrower_id: int,
+    payload: ChatRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    check_chat_rate_limit(current_user.id)
+    detail = get_borrower_detail(borrower_id=borrower_id, current_user=current_user, db=db)
+    reply = generate_copilot_reply(payload.message, detail.model_dump())
+    return ChatResponse(borrower_id=borrower_id, reply=reply)

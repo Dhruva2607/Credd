@@ -136,3 +136,23 @@
 
 ### Open Questions
 - Waiting for the user's React design template before building the frontend (Week 3 UI & Week 4 UI).
+
+
+## Week 4: Borrower Detail UI, Copilot, Threshold Simulator, Model Comparison, and Docker
+
+### Built
+- `backend/copilot.py` & `POST /api/borrowers/{id}/chat`: Grounded Gemini copilot with deterministic guardrails (refuses other borrowers, score/case mutations, email sending, demographics, off-topic queries, and prompt-injection overrides; reports missing dataset fields), per-user (`10/min`, `50/day`) and total daily (`500/day`) rate limits, and zero demographic/user-detail leakage.
+- `frontend/`: React + TypeScript + Vite + Tailwind CSS app styled to `design_ref/` (`LoginPage.tsx`, `WatchlistPage.tsx`, `BorrowerDetailPage.tsx`, `ThresholdPage.tsx`, `ModelsPage.tsx`, `Navbar.tsx`).
+- `Dockerfile.backend`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`: Full-stack PostgreSQL 16 + FastAPI + React container setup.
+- `tests/test_week4_copilot.py`: 16 fixed copilot questions + auth + rate-limit tests.
+- `README.md`: Updated with Mermaid architecture diagram, local & Docker setup, final test comparison, fairness summary, copilot results (`16/16`), and limitations.
+
+### Commands
+```powershell
+cd frontend; npm run build
+.\.venv\Scripts\pytest.exe -v
+```
+
+### Results
+- Frontend production build (`tsc -b && vite build`): succeeded (`dist/` built in `778ms`).
+- Full `pytest` suite (Weeks 1–4): `24 passed`.

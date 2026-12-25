@@ -1,6 +1,22 @@
 # CreditPulse
 
-A leakage-free credit default early-warning web application using Keras 3 (TensorFlow backend, GRU with temporal attention), XGBoost, FastAPI, PostgreSQL, and React, with calibrated risk scores, explanations, JWT authentication, and a grounded Gemini copilot.
+A leakage-free credit default early-warning web application using **Keras 3** (TensorFlow backend, GRU with temporal attention), **XGBoost**, **FastAPI**, **PostgreSQL**, and **React**, with calibrated risk scores, explanations, JWT login, and a grounded **Gemini copilot**.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UCI["UCI Dataset (30,000 rows)"] --> FE["ml/features.py (Currency-Free Sequence Builder)"]
+  FE --> XGB["XGBoost (June/July/Aug)"]
+  FE --> GRU["Keras 3 GRU + TemporalAttention"]
+  XGB --> CAL["Platt Calibrators (Val-Fit)"]
+  GRU --> CAL
+  CAL --> SEED["backend/seed.py (Idempotent)"]
+  SEED --> PG["PostgreSQL / SQLite"]
+  PG --> API["FastAPI + JWT + Rate Limits"]
+  API --> UI["React + Tailwind UI"]
+  API --> GEM["Grounded Gemini Copilot"]
+```
 
 ## Dataset Attribution
 
@@ -9,16 +25,18 @@ This project uses the [UCI Default of Credit Card Clients dataset](https://archi
 - Chronological column order verified (raw file is newest-first: `PAY_6`/`BILL_AMT6`/`PAY_AMT6` = April through `PAY_0`/`BILL_AMT1`/`PAY_AMT1` = September).
 - Payment in month `t` pays `BILL_AMT_(t-1)` (confirmed in `reports/week1_audit.md`: 4,066–4,616 exact matches/month vs 582–671 for same-month bill).
 - September is **never** used as a model input; risk trajectories are scored at **June** (4 months before label), **July** (3 months before label), and **August** (2 months before label).
-- All models use **currency-free** per-month features (`utilization_ratio`, `pay_to_bill_ratio`, `no_previous_bill`, `bill_change_pct`, `pay_to_limit_ratio`, `pay_status`) built in `ml/features.py` (`build_sequence_features`). Raw NT\$ amounts are for PostgreSQL display only.
+- All models use **currency-free** per-month features (`utilization_ratio`, `pay_to_bill_ratio`, `no_previous_bill`, `bill_change_pct`, `pay_to_limit_ratio`, `pay_status`) built in [ml/features.py](ml/features.py). Raw NT\$ amounts are stored for display only.
 
-## Setup (Python 3.11)
+## Local Setup
+
+### 1. Python ML & Backend (Python 3.11)
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-Download the dataset into `data/raw/default of credit card clients.xls` and run the ML pipeline & tests:
+Download the UCI Excel file into `data/raw/default of credit card clients.xls`, then run:
 
 ```powershell
 .\.venv\Scripts\python.exe -m ml.data_audit
@@ -31,15 +49,31 @@ Download the dataset into `data/raw/default of credit card clients.xls` and run 
 .\.venv\Scripts\pytest.exe -v
 ```
 
-### Run the Backend API
+Start the FastAPI backend:
 
 ```powershell
 .\.venv\Scripts\uvicorn.exe backend.main:app --reload --port 8000
 ```
 
-- Demo analyst credentials (local default): `analyst@creditpulse.dev` / `CreditPulseDemo2026!`
-- Set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/creditpulse` for PostgreSQL; defaults to `sqlite:///./data/creditpulse.db` locally.
-- Set `ALLOW_SIGNUP=false` for live demos.
+### 2. React Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Demo analyst login (local default): `analyst@creditpulse.dev` / `CreditPulseDemo2026!`
+
+### 3. Docker + PostgreSQL Deployment
+
+Copy `.env.example` to `.env`, set `JWT_SECRET`, `POSTGRES_PASSWORD`, and optional `GEMINI_API_KEY`, then:
+
+```bash
+docker compose up --build
+```
+
+For managed PostgreSQL (Neon, Supabase, RDS, Cloud SQL), set `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME` and run `python -m backend.seed` once.
 
 ## Final Test Set Comparison (`n = 4,500`, `22.13%` default rate)
 
@@ -63,5 +97,13 @@ Download the dataset into `data/raw/default of credit card clients.xls` and run 
 | **August** (headline) | Ensemble (0.3/0.7) | 0.4783 | 0.2721 | 0.1466 | 0.2349 | 0.1960 | 0.1211 |
 
 - **GRU 3-Seed Validation Spread (`seeds 42, 43, 44`):** June `0.4472 ± 0.0020`, July `0.4710 ± 0.0016`, August `0.4984 ± 0.0018` PR-AUC.
-- **Fairness / Group Error-Rate Summary:** Demographics (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are excluded from all model inputs and audited only in [reports/week2_test_comparison.md](reports/week2_test_comparison.md) and [reports/week2_group_error_rates.json](reports/week2_group_error_rates.json).
-- **Limitations:** Trained on 2005 Taiwanese credit card data (`UCI #350`); currency-free ratios remove NT\$ units but do **not** establish cross-geography generalization without local retraining/testing.
+
+## Fairness Summary & Limitations
+
+- **Demographics Excluded from Inputs:** `SEX`, `AGE`, `EDUCATION`, and `MARRIAGE` are excluded from all models, the PostgreSQL API responses, and the Gemini copilot. They are used only in [reports/week2_test_comparison.md](reports/week2_test_comparison.md) and [reports/week2_group_error_rates.json](reports/week2_group_error_rates.json) to audit subgroup FPR/FNR/Brier at the top-10% alert rate.
+- **Geographic & Temporal Scope:** Models were trained on 2005 Taiwanese credit card data (`UCI #350`). Currency-free ratios remove NT\$ units, but they do **not** prove generalization to other countries or time periods without local retraining and testing.
+- **Threshold Simulator Optimism:** The threshold simulator runs on validation data that was also used for Platt calibration, so simulated precision/recall may be slightly optimistic (disclosed on screen).
+
+## Copilot Evaluation Results
+
+- **Fixed Test Set (`tests/test_week4_copilot.py`):** **16 / 16 passed** (100% pass rate in deterministic grounded mode), covering DB-grounded values, outreach email drafting (never sent), missing-field acknowledgment, other-borrower refusal, score/case mutation refusal, demographic/off-topic refusal, prompt-injection refusal, and per-minute / per-day rate-limit `429` enforcement.

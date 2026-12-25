@@ -17,3 +17,9 @@ DEMO_USER_EMAIL = os.getenv("DEMO_USER_EMAIL", "analyst@creditpulse.dev")
 DEMO_USER_PASSWORD = os.getenv("DEMO_USER_PASSWORD", "CreditPulseDemo2026!")
 
 LOGIN_RATE_LIMIT_PER_MIN = int(os.getenv("LOGIN_RATE_LIMIT_PER_MIN", "10"))
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+CHAT_RATE_LIMIT_PER_MIN = int(os.getenv("CHAT_RATE_LIMIT_PER_MIN", "10"))
+CHAT_RATE_LIMIT_PER_DAY_USER = int(os.getenv("CHAT_RATE_LIMIT_PER_DAY_USER", "50"))
+CHAT_RATE_LIMIT_PER_DAY_TOTAL = int(os.getenv("CHAT_RATE_LIMIT_PER_DAY_TOTAL", "500"))

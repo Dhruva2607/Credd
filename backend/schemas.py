@@ -109,3 +109,12 @@ class ThresholdSimulatorResponse(BaseModel):
     recall: float
     total_outreach_cost_ntd: float
     note: str = "Uses validation data also used for calibration; numbers may be slightly optimistic."
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class ChatResponse(BaseModel):
+    borrower_id: int
+    reply: str
