@@ -1,31 +1,40 @@
 # CreditPulse
 
-A leakage-free credit default early-warning web application using **Keras 3** (TensorFlow backend, GRU with temporal attention), **XGBoost**, **FastAPI**, **PostgreSQL**, and **React**, with calibrated risk scores, explanations, JWT login, and a grounded **Gemini copilot**.
+A leakage-free credit default early-warning web application using **Keras 3** (TensorFlow backend, GRU with masked temporal attention), **XGBoost**, **FastAPI**, **PostgreSQL**, and **React**, with calibrated risk scores, plain-language explanations, JWT login, live account scoring, and a grounded **Gemini Risk Assistant**.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UCI["UCI Dataset (30,000 rows)"] --> FE["ml/features.py (Currency-Free Sequence Builder)"]
+  UCI["UCI Dataset (2005, 30,000 rows)"] --> FE["ml/features.py (Currency-Free Sequence Builder)"]
+  LIVE["Manual / Current Accounts (/add-account)"] --> FE
   FE --> XGB["XGBoost (June/July/Aug)"]
   FE --> GRU["Keras 3 GRU + TemporalAttention"]
   XGB --> CAL["Platt Calibrators (Val-Fit)"]
   GRU --> CAL
-  CAL --> SEED["backend/seed.py (Idempotent)"]
-  SEED --> PG["PostgreSQL / SQLite"]
+  CAL --> PG["PostgreSQL / SQLite"]
   PG --> API["FastAPI + JWT + Rate Limits"]
   API --> UI["React + Tailwind UI"]
-  API --> GEM["Grounded Gemini Copilot"]
+  API --> GEM["Grounded Gemini Risk Assistant"]
 ```
 
-## Dataset Attribution
+## Dataset & Timelines
 
-This project uses the [UCI Default of Credit Card Clients dataset](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) (Yeh & Lien, 2009), licensed under **CC BY 4.0**.
-- 30,000 Taiwanese cardholders, April to September 2005 (`22.12%` default rate).
-- Chronological column order verified (raw file is newest-first: `PAY_6`/`BILL_AMT6`/`PAY_AMT6` = April through `PAY_0`/`BILL_AMT1`/`PAY_AMT1` = September).
-- Payment in month `t` pays `BILL_AMT_(t-1)` (confirmed in `reports/week1_audit.md`: 4,066–4,616 exact matches/month vs 582–671 for same-month bill).
-- September is **never** used as a model input; risk trajectories are scored at **June** (4 months before label), **July** (3 months before label), and **August** (2 months before label).
-- All models use **currency-free** per-month features (`utilization_ratio`, `pay_to_bill_ratio`, `no_previous_bill`, `bill_change_pct`, `pay_to_limit_ratio`, `pay_status`) built in [ml/features.py](ml/features.py). Raw NT\$ amounts are stored for display only.
+- **Historical Benchmark Data:** Uses the [UCI Default of Credit Card Clients dataset](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) (Yeh & Lien, 2009), licensed under **CC BY 4.0** (`30,000` cardholders, April to September 2005, `22.12%` default rate).
+  - Chronological column order verified (`PAY_6`/`BILL_AMT6`/`PAY_AMT6` = April through `PAY_0`/`BILL_AMT1`/`PAY_AMT1` = September).
+  - Payment in month `t` pays `BILL_AMT_(t-1)` (confirmed in [reports/week1_audit.md](reports/week1_audit.md): `4,066–4,616` exact matches/month vs `582–671` for same-month bill).
+  - September is **never** used as a model input; risk trajectories are scored at **June** (4 months before label), **July** (3 months before label), and **August** (2 months before label).
+- **Current / Live Uploaded Accounts (`POST /api/borrowers` & `/add-account`):**
+  - Analysts can upload current 4-month billing, payment, and delinquency timelines directly through the website in **TWD, USD, INR, EUR, or GBP**.
+  - Because all models use **currency-free ratios** (`utilization_ratio`, `pay_to_bill_ratio`, `no_previous_bill`, `bill_change_pct`, `pay_to_limit_ratio`, `pay_status`) built in [ml/features.py](ml/features.py), newly uploaded accounts are scored in real time with `scaler.pkl`, `gru_attention.keras`, `xgb_*.joblib`, and `calibrators.pkl`, pinned to the Watchlist (`is_watched=True`, `source='manual'`), and immediately available in the Risk Assistant.
+
+## Website Features
+
+1. **Sign In / Sign Up (`/login`):** JWT authentication with `bcrypt`-hashed passwords, token expiry, login rate limiting (`10/min`), and `ALLOW_SIGNUP` toggle.
+2. **Risk Watchlist (`/watchlist`):** Monitored accounts with **All Accounts | On Watch** toggle, statement cycle selector (`June`, `July`, `August`), search by ID, filters (Case Status, Payment Standing, Sudden Repayment Drop), sorting, pagination, bookmark/pin buttons, and active **Alert Threshold** filtering.
+3. **Account Review (`/borrowers/:id`):** Default risk trend, 6-month Statement Balance vs. Payment Received SVG bar chart, plain-English **Key Risk Drivers** (SHAP), **Monthly Risk Weight** (GRU attention), **Case Management** (`open`, `contacted`, `closed` + notes), and the grounded **Risk Assistant** (`gemini-3.5-flash-lite`).
+4. **Alert Thresholds (`/threshold`):** Interactive threshold slider (`10%–90%`), outreach cost calculator, live **Defaulters Caught vs. Alert Accuracy** SVG tradeoff curve, and **Apply to Watchlist**.
+5. **Add Account (`/add-account`):** Dedicated tab to enter a new account's currency, credit limit, and 4-month billing/payment history, score it immediately, and keep it on watch.
 
 ## Local Setup
 
@@ -52,7 +61,7 @@ Download the UCI Excel file into `data/raw/default of credit card clients.xls`, 
 Start the FastAPI backend:
 
 ```powershell
-.\.venv\Scripts\uvicorn.exe backend.main:app --reload --port 8000
+.\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 2. React Frontend
@@ -60,14 +69,14 @@ Start the FastAPI backend:
 ```powershell
 cd frontend
 npm install
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Demo analyst login (local default): `analyst@creditpulse.dev` / `CreditPulseDemo2026!`
+Demo analyst login: `analyst@creditpulse.dev` / `CreditPulseDemo2026!`
 
 ### 3. Docker + PostgreSQL Deployment
 
-Copy `.env.example` to `.env`, set `JWT_SECRET`, `POSTGRES_PASSWORD`, and optional `GEMINI_API_KEY`, then:
+Copy `.env.example` to `.env`, set `JWT_SECRET`, `POSTGRES_PASSWORD`, and `GEMINI_API_KEY`, then:
 
 ```bash
 docker compose up --build
@@ -100,10 +109,10 @@ For managed PostgreSQL (Neon, Supabase, RDS, Cloud SQL), set `DATABASE_URL=postg
 
 ## Fairness Summary & Limitations
 
-- **Demographics Excluded from Inputs:** `SEX`, `AGE`, `EDUCATION`, and `MARRIAGE` are excluded from all models, the PostgreSQL API responses, and the Gemini copilot. They are used only in [reports/week2_test_comparison.md](reports/week2_test_comparison.md) and [reports/week2_group_error_rates.json](reports/week2_group_error_rates.json) to audit subgroup FPR/FNR/Brier at the top-10% alert rate.
-- **Geographic & Temporal Scope:** Models were trained on 2005 Taiwanese credit card data (`UCI #350`). Currency-free ratios remove NT\$ units, but they do **not** prove generalization to other countries or time periods without local retraining and testing.
-- **Threshold Simulator Optimism:** The threshold simulator runs on validation data that was also used for Platt calibration, so simulated precision/recall may be slightly optimistic (disclosed on screen).
+- **Demographics Excluded from Inputs:** `SEX`, `AGE`, `EDUCATION`, and `MARRIAGE` are excluded from all models, PostgreSQL API responses, and the Gemini Risk Assistant. They are audited offline only in [reports/week2_test_comparison.md](reports/week2_test_comparison.md) and [reports/week2_group_error_rates.json](reports/week2_group_error_rates.json).
+- **Historical Training Scope vs. Live Uploads:** Models were trained on 2005 Taiwanese credit card data (`UCI #350`). Currency-free ratios enable scoring live/current uploaded accounts across currencies (`TWD`, `USD`, `INR`, `EUR`, `GBP`), but they do **not** prove cross-geography or cross-era accuracy without retraining on local portfolios.
+- **Threshold Planner Optimism:** The threshold simulator runs on validation data also used for Platt calibration, so simulated precision/recall may be slightly optimistic.
 
 ## Copilot Evaluation Results
 
-- **Fixed Test Set (`tests/test_week4_copilot.py`):** **16 / 16 passed** (100% pass rate in deterministic grounded mode), covering DB-grounded values, outreach email drafting (never sent), missing-field acknowledgment, other-borrower refusal, score/case mutation refusal, demographic/off-topic refusal, prompt-injection refusal, and per-minute / per-day rate-limit `429` enforcement.
+- **Fixed Test Set (`tests/test_week4_copilot.py`):** **16 / 16 passed** (100% pass rate), covering DB-grounded values, outreach drafting (email/call scripts/escalation notes), missing-field acknowledgment, other-borrower refusal, portfolio-wide & legal/causal guarantee refusal, score/case mutation refusal, demographic/off-topic refusal, prompt-injection refusal, and per-minute / per-day `429` rate limits.
