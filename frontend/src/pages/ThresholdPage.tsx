@@ -69,7 +69,10 @@ export function ThresholdPage() {
               <button
                 key={c}
                 type="button"
-                onClick={() => setCutoff(c)}
+                onClick={() => {
+                  setCutoff(c);
+                  setAppliedMsg(null);
+                }}
                 className={`px-3 py-1.5 rounded-sm font-label text-label-sm capitalize ${
                   cutoff === c ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
@@ -92,7 +95,10 @@ export function ThresholdPage() {
               max={0.90}
               step={0.01}
               value={threshold}
-              onChange={(e) => setThreshold(parseFloat(e.target.value))}
+              onChange={(e) => {
+                setThreshold(parseFloat(e.target.value));
+                setAppliedMsg(null);
+              }}
               className="w-full accent-primary cursor-pointer"
             />
             <div className="flex justify-between font-mono text-body-sm text-on-surface-variant">

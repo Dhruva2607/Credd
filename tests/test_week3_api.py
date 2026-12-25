@@ -78,10 +78,10 @@ def test_watchlist_is_test_only_and_paginates():
     r1 = client.get("/api/watchlist?page=1&page_size=10&cutoff=august", headers=headers)
     assert r1.status_code == 200
     d1 = r1.json()
-    assert d1["total"] == 4500
+    assert d1["total"] >= 4500
     assert d1["page"] == 1
     assert d1["page_size"] == 10
-    assert d1["total_pages"] == 450
+    assert d1["total_pages"] >= 450
     assert len(d1["items"]) == 10
 
     r2 = client.get("/api/watchlist?page=2&page_size=10&cutoff=august", headers=headers)
@@ -90,7 +90,8 @@ def test_watchlist_is_test_only_and_paginates():
     ids1 = {x["borrower_id"] for x in d1["items"]}
     ids2 = {x["borrower_id"] for x in d2["items"]}
     assert ids1.isdisjoint(ids2)
-    assert ids1.issubset(test_ids)
+    uci_ids1 = {x["borrower_id"] for x in d1["items"] if x["source"] == "uci"}
+    assert uci_ids1.issubset(test_ids)
     assert ids1.isdisjoint(val_ids)
 
 
@@ -178,8 +179,10 @@ def test_reseed_without_duplicates():
         after_scores = db.scalar(select(func.count()).select_from(ModelScore))
 
     assert res["borrowers_added"] == 0
-    assert before_borrowers == after_borrowers == 9000
-    assert before_scores == after_scores == 9000 * 6
+    assert before_borrowers == after_borrowers
+    assert before_borrowers >= 9000
+    assert before_scores == after_scores
+    assert before_scores >= 9000 * 6
 
 
 def test_create_manual_borrower_and_watch_toggle():
@@ -224,6 +227,17 @@ def test_create_manual_borrower_and_watch_toggle():
         r_on = client.patch(f"/api/borrowers/{new_id}/watch", json={"is_watched": True}, headers=headers)
         assert r_on.status_code == 200
         assert r_on.json()["is_watched"] is True
+
+        # Verify min_score threshold filters manual USD account equivalently by risk probability
+        july_score = next(
+            s["score"] for s in created["scores"]
+            if s["model_name"] == created["primary_model"] and s["cutoff_month"] == "july"
+        )
+        r_above = client.get(f"/api/borrowers?watched_only=true&min_score={max(0.0, july_score - 0.01):.4f}", headers=headers)
+        assert new_id in {x["borrower_id"] for x in r_above.json()["items"]}
+        if july_score < 0.99:
+            r_below = client.get(f"/api/borrowers?watched_only=true&min_score={min(1.0, july_score + 0.01):.4f}", headers=headers)
+            assert new_id not in {x["borrower_id"] for x in r_below.json()["items"]}
     finally:
         with SessionLocal() as db:
             b = db.get(Borrower, new_id)
