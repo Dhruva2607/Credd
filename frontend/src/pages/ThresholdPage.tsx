@@ -107,7 +107,7 @@ export function ThresholdPage() {
               <input
                 type="number"
                 min={0}
-                step={50}
+                step="any"
                 value={costNtd}
                 onChange={(e) => setCostNtd(Math.max(0, Number(e.target.value)))}
                 className="flex-1 min-w-[140px] px-3 py-2 rounded-sm border border-outline bg-surface-container-lowest font-mono"

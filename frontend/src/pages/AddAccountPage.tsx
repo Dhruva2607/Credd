@@ -91,7 +91,7 @@ export function AddAccountPage() {
                 <input
                   type="number"
                   min={1}
-                  step={100}
+                  step="any"
                   value={limitBal}
                   onChange={(e) => setLimitBal(Number(e.target.value))}
                   required
