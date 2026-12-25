@@ -198,31 +198,115 @@ export function BorrowerDetailPage() {
                     6-month billing cycle overview
                   </span>
                 </div>
-                <div className="grid grid-cols-6 gap-3 items-end h-44 pt-4 border-b border-outline pb-2">
-                  {detail.snapshots.map((sn) => {
-                    const billH = Math.max(4, Math.round((Math.max(0, sn.bill_amt_ntd) / maxBillOrPay) * 120));
-                    const payH = Math.max(4, Math.round((Math.max(0, sn.pay_amt_ntd) / maxBillOrPay) * 120));
+                <div className="w-full overflow-x-auto">
+                  {(() => {
+                    const chartW = 720;
+                    const chartH = 230;
+                    const padL = 72;
+                    const padR = 20;
+                    const padT = 18;
+                    const baseLineY = 175;
+                    const plotH = baseLineY - padT;
+                    const plotW = chartW - padL - padR;
+                    const stepW = plotW / Math.max(1, detail.snapshots.length);
+                    const formatNtdAxis = (v: number) => {
+                      if (v === 0) return '0';
+                      if (v >= 1000) return `${Math.round(v / 1000)}k`;
+                      return `${Math.round(v)}`;
+                    };
+                    const ticks = [0, 0.25, 0.5, 0.75, 1];
+
                     return (
-                      <div key={sn.month_name} className="flex flex-col items-center gap-1.5">
-                        <div className="flex items-end gap-1 h-32">
-                          <div
-                            className="w-4 bg-primary rounded-t-sm"
-                            style={{ height: `${billH}px` }}
-                            title={`Statement Bill: NT$ ${sn.bill_amt_ntd.toLocaleString()}`}
-                          />
-                          <div
-                            className="w-4 bg-tertiary rounded-t-sm"
-                            style={{ height: `${payH}px` }}
-                            title={`Payment Made: NT$ ${sn.pay_amt_ntd.toLocaleString()}`}
-                          />
-                        </div>
-                        <span className="font-label text-label-sm capitalize">{sn.month_name.slice(0, 3)}</span>
-                        <span className="text-[11px] text-on-surface-variant text-center">
-                          {formatPayStatus(sn.pay_status)}
-                        </span>
-                      </div>
+                      <svg
+                        viewBox={`0 0 ${chartW} ${chartH}`}
+                        className="w-full h-auto min-w-[480px]"
+                        role="img"
+                        aria-label="Monthly Statement Balance and Payment Received in NT$"
+                      >
+                        {ticks.map((t) => {
+                          const y = baseLineY - t * plotH;
+                          return (
+                            <g key={t}>
+                              <line
+                                x1={padL}
+                                y1={y}
+                                x2={chartW - padR}
+                                y2={y}
+                                stroke={t === 0 ? '#D5C5C8' : '#E9E0E1'}
+                                strokeWidth={t === 0 ? 1.5 : 1}
+                              />
+                              <text
+                                x={padL - 8}
+                                y={y + 4}
+                                textAnchor="end"
+                                fill="#4A4547"
+                                fontFamily="Source Code Pro, monospace"
+                                fontSize="11"
+                              >
+                                {`NT$ ${formatNtdAxis(t * maxBillOrPay)}`}
+                              </text>
+                            </g>
+                          );
+                        })}
+
+                        {detail.snapshots.map((sn, idx) => {
+                          const cx = padL + idx * stepW + stepW / 2;
+                          const billVal = Math.max(0, sn.bill_amt_ntd);
+                          const payVal = Math.max(0, sn.pay_amt_ntd);
+                          const billH = Math.max(2, (billVal / maxBillOrPay) * plotH);
+                          const payH = Math.max(2, (payVal / maxBillOrPay) * plotH);
+                          const barW = 18;
+                          const gap = 4;
+
+                          return (
+                            <g key={sn.month_name}>
+                              <rect
+                                x={cx - barW - gap / 2}
+                                y={baseLineY - billH}
+                                width={barW}
+                                height={billH}
+                                rx="2"
+                                fill="#0D0D0F"
+                              >
+                                <title>{`${sn.month_name} Statement Balance: NT$ ${sn.bill_amt_ntd.toLocaleString()}`}</title>
+                              </rect>
+                              <rect
+                                x={cx + gap / 2}
+                                y={baseLineY - payH}
+                                width={barW}
+                                height={payH}
+                                rx="2"
+                                fill="#1D4ED8"
+                              >
+                                <title>{`${sn.month_name} Payment Received: NT$ ${sn.pay_amt_ntd.toLocaleString()}`}</title>
+                              </rect>
+                              <text
+                                x={cx}
+                                y={baseLineY + 18}
+                                textAnchor="middle"
+                                fill="#0D0D0F"
+                                fontFamily="Lato, sans-serif"
+                                fontSize="12"
+                                fontWeight="700"
+                              >
+                                {sn.month_name.slice(0, 3).replace(/^\w/, (c) => c.toUpperCase())}
+                              </text>
+                              <text
+                                x={cx}
+                                y={baseLineY + 34}
+                                textAnchor="middle"
+                                fill="#4A4547"
+                                fontFamily="Lato, sans-serif"
+                                fontSize="10.5"
+                              >
+                                {formatPayStatus(sn.pay_status)}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
                     );
-                  })}
+                  })()}
                 </div>
                 <div className="flex items-center gap-6 text-body-sm text-on-surface-variant">
                   <span className="flex items-center gap-2">
